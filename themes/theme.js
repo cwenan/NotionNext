@@ -3,16 +3,15 @@ import getConfig from 'next/config'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import { getQueryParam, getQueryVariable, isBrowser } from '../lib/utils'
+import { LayoutLoading, THEME_MODULES } from './theme-loaders'
 
 // 在next.config.js中扫描所有主题
 export const { THEMES = [] } = getConfig()?.publicRuntimeConfig || {}
 const baseLayoutCache = new Map()
 const layoutByThemeCache = new Map()
+const legacyPageLayoutCache = new Map()
+const legacyBaseLayoutCache = new Map()
 let domFixTimer = null
-
-const LayoutLoading = () => (
-  <div className='min-h-screen w-full bg-[#f6f6f1] dark:bg-black' />
-)
 
 const EmptyBaseLayout = ({ children }) => <>{children}</>
 const EmptyPageLayout = () => null
@@ -149,6 +148,42 @@ async function resolveThemeLayout(themeName, layoutName, emptyLayout) {
 }
 
 /**
+ * 旧的主题解析路径，仅在静态清单登记的主题缺少某个布局时兜底（跨主题 / 空布局）。
+ * 该路径不可静态分析、不会被预载，正常主题不会走到这里。
+ */
+const getLegacyPageLayout = (themeName, layoutName) => {
+  const key = `${themeName}:${layoutName}`
+  if (!legacyPageLayoutCache.has(key)) {
+    legacyPageLayoutCache.set(
+      key,
+      dynamic(() => resolveThemeLayout(themeName, layoutName, EmptyPageLayout), {
+        ssr: true,
+        loading: getLayoutLoading(layoutName)
+      })
+    )
+  }
+  return legacyPageLayoutCache.get(key)
+}
+
+/**
+ * 旧 Base 解析路径：原主题 LayoutBase/LayoutSlug -> 跨主题 fallback -> children。
+ * 静态 Base 选择器只在主题模块自身缺 Base 时才渲染它。
+ */
+const getLegacyBaseLayout = themeName => {
+  const key = `${themeName}:LayoutBase`
+  if (!legacyBaseLayoutCache.has(key)) {
+    legacyBaseLayoutCache.set(
+      key,
+      dynamic(
+        () => resolveThemeLayout(themeName, 'LayoutBase', EmptyBaseLayout),
+        { ssr: true }
+      )
+    )
+  }
+  return legacyBaseLayoutCache.get(key)
+}
+
+/**
  * 获取主题配置（始终动态加载，与运行时 BLOG.THEME / URL ?theme 一致；不依赖编译期别名）。
  * @param {string} themeQuery - 主题查询参数（支持多个主题用逗号分隔）
  * @returns {Promise<object|null>} 主题配置对象
@@ -194,6 +229,19 @@ export const getBaseLayoutByTheme = theme => {
   if (baseLayoutCache.has(normalizedTheme)) {
     return baseLayoutCache.get(normalizedTheme)
   }
+  // 静态清单登记的主题：模块带 loadableGenerated，可在 hydrate 前预载，
+  // 保证客户端首帧与 SSR 一致（见 themes/theme-loaders.js 顶部说明）。
+  const staticBaseLayout = THEME_MODULES[normalizedTheme]?.base
+  if (staticBaseLayout) {
+    // 静态 Base 只保留预载能力；主题自身缺 Base 时仍按旧顺序跨主题解析。
+    const StaticBaseLayout = staticBaseLayout
+    const fallbackBaseLayout = getLegacyBaseLayout(normalizedTheme)
+    const StaticThemeBase = props => (
+      <StaticBaseLayout {...props} fallback={fallbackBaseLayout} />
+    )
+    baseLayoutCache.set(normalizedTheme, StaticThemeBase)
+    return StaticThemeBase
+  }
   const DynamicBaseLayout = dynamic(
     () =>
       resolveThemeLayout(normalizedTheme, 'LayoutBase', EmptyBaseLayout),
@@ -229,12 +277,29 @@ export const useLayoutByTheme = ({ layoutName, theme }) => {
     return layoutByThemeCache.get(cacheKey)
   }
 
-  const loadLayout = () =>
-    resolveThemeLayout(themeQuery, layoutName, EmptyPageLayout)
-  const DynamicLayoutComponent = dynamic(loadLayout, {
-    ssr: true,
-    loading: getLayoutLoading(layoutName)
-  })
+  const staticLayout = THEME_MODULES[themeQuery]?.layout
+  let DynamicLayoutComponent
+  if (staticLayout) {
+    // 静态清单主题：用已预载的模块按 layoutName 选布局；
+    // 主题内确实没有该布局时才退回旧的跨主题解析（不预载，仅兜底）。
+    const StaticLayout = staticLayout
+    const fallbackLayout = getLegacyPageLayout(themeQuery, layoutName)
+    const StaticThemeLayout = props => (
+      <StaticLayout
+        {...props}
+        layoutName={layoutName}
+        fallback={fallbackLayout}
+      />
+    )
+    DynamicLayoutComponent = StaticThemeLayout
+  } else {
+    const loadLayout = () =>
+      resolveThemeLayout(themeQuery, layoutName, EmptyPageLayout)
+    DynamicLayoutComponent = dynamic(loadLayout, {
+      ssr: true,
+      loading: getLayoutLoading(layoutName)
+    })
+  }
   layoutByThemeCache.set(cacheKey, DynamicLayoutComponent)
   scheduleFixThemeDOM(themeQuery === BLOG.THEME ? 80 : 240)
   return DynamicLayoutComponent
