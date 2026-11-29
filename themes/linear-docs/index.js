@@ -291,7 +291,7 @@ const LayoutArchive = props => {
                       <h3 className='ld-archive-month-label'>{month.label}</h3>
                     )}
                     <PostList
-                      posts={limitPosts(month.posts)}
+                      posts={month.posts}
                       variant='archive'
                       showSummary={false}
                       locale={locale}

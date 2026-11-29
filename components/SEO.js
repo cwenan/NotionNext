@@ -384,6 +384,16 @@ const getIsoTime = value => {
   return date.toISOString()
 }
 
+const normalizePageNumber = value => {
+  const page = Number(value)
+  return Number.isInteger(page) && page > 0 ? page : null
+}
+
+const buildTaxonomySlug = (base, name, page) => {
+  const root = name ? `${base}/${name}` : base
+  return page > 1 ? `${root}/page/${page}` : root
+}
+
 /**
  * 获取SEO信息
  * @param {*} props
@@ -392,10 +402,18 @@ const getIsoTime = value => {
 export const getSEOMeta = (props, router, locale) => {
   const { post, siteInfo, tag, category, page } = props
   const keyword = router?.query?.s
+  const currentPage = normalizePageNumber(page)
+  const nav = locale?.NAV || {}
+  const common = locale?.COMMON || {}
+  const categoryLabel = common.CATEGORY || 'Category'
+  const tagsLabel = common.TAGS || 'Tags'
+  const searchLabel = nav.SEARCH || 'Search'
+  const archiveLabel = nav.ARCHIVE || 'Archive'
+  const notFoundLabel = nav.PAGE_NOT_FOUND || 'Page not found'
 
   const TITLE = siteConfig('TITLE')
   const siteDescription = toSafeText(siteInfo?.description)
-  switch (router.route) {
+  switch (router?.route) {
     case '/':
       return {
         title: `${siteInfo?.title} | ${siteInfo?.description}`,
@@ -406,7 +424,7 @@ export const getSEOMeta = (props, router, locale) => {
       }
     case '/archive':
       return {
-        title: `${locale.NAV.ARCHIVE} | ${siteInfo?.title}`,
+        title: `${archiveLabel} | ${siteInfo?.title}`,
         description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'archive',
@@ -414,40 +432,38 @@ export const getSEOMeta = (props, router, locale) => {
       }
     case '/page/[page]':
       return {
-        title: `${page} | Page | ${siteInfo?.title}`,
+        title: `${currentPage ? `${currentPage} | ` : ''}Page | ${siteInfo?.title}`,
         description: siteDescription,
         image: `${siteInfo?.pageCover}`,
-        slug: 'page/' + page,
+        slug: currentPage ? `page/${currentPage}` : 'page',
         type: 'website'
       }
     case '/category/[category]':
+    case '/category/[category]/page/[page]': {
+      const pageTitle =
+        currentPage > 1 ? ` | Page ${currentPage}` : ''
       return {
-        title: `${category} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
+        title: `${category} | ${categoryLabel}${pageTitle} | ${siteInfo?.title}`,
         description: siteDescription,
-        slug: 'category/' + category,
+        slug: buildTaxonomySlug('category', category, currentPage),
         image: `${siteInfo?.pageCover}`,
         type: 'website'
       }
-    case '/category/[category]/page/[page]':
-      return {
-        title: `${category} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: siteDescription,
-        slug: 'category/' + category,
-        image: `${siteInfo?.pageCover}`,
-        type: 'website'
-      }
+    }
     case '/tag/[tag]':
-    case '/tag/[tag]/page/[page]':
+    case '/tag/[tag]/page/[page]': {
+      const pageTitle = currentPage > 1 ? ` | Page ${currentPage}` : ''
       return {
-        title: `${tag} | ${locale.COMMON.TAGS} | ${siteInfo?.title}`,
+        title: `${tag} | ${tagsLabel}${pageTitle} | ${siteInfo?.title}`,
         description: siteDescription,
         image: `${siteInfo?.pageCover}`,
-        slug: 'tag/' + tag,
+        slug: buildTaxonomySlug('tag', tag, currentPage),
         type: 'website'
       }
+    }
     case '/search':
       return {
-        title: `${keyword || ''}${keyword ? ' | ' : ''}${locale.NAV.SEARCH} | ${siteInfo?.title}`,
+        title: `${keyword || ''}${keyword ? ' | ' : ''}${searchLabel} | ${siteInfo?.title}`,
         description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'search',
@@ -456,7 +472,7 @@ export const getSEOMeta = (props, router, locale) => {
     case '/search/[keyword]':
     case '/search/[keyword]/page/[page]':
       return {
-        title: `${keyword || ''}${keyword ? ' | ' : ''}${locale.NAV.SEARCH} | ${siteInfo?.title}`,
+        title: `${keyword || ''}${keyword ? ' | ' : ''}${searchLabel} | ${siteInfo?.title}`,
         description: TITLE,
         image: `${siteInfo?.pageCover}`,
         slug: 'search/' + (keyword || ''),
@@ -464,7 +480,7 @@ export const getSEOMeta = (props, router, locale) => {
       }
     case '/404':
       return {
-        title: `${siteInfo?.title} | ${locale.NAV.PAGE_NOT_FOUND}`,
+        title: `${siteInfo?.title} | ${notFoundLabel}`,
         image: `${siteInfo?.pageCover}`
       }
     case '/tools': {
@@ -482,7 +498,7 @@ export const getSEOMeta = (props, router, locale) => {
     }
     case '/tag':
       return {
-        title: `${locale.COMMON.TAGS} | ${siteInfo?.title}`,
+        title: `${tagsLabel} | ${siteInfo?.title}`,
         description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'tag',
@@ -490,7 +506,7 @@ export const getSEOMeta = (props, router, locale) => {
       }
     case '/category':
       return {
-        title: `${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
+        title: `${categoryLabel} | ${siteInfo?.title}`,
         description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'category',

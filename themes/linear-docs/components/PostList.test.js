@@ -1,5 +1,15 @@
 import { render } from '@testing-library/react'
 import PostList, { archivePostDate, buildArchiveSections } from './PostList'
+import { LayoutArchive, LayoutIndex } from '../index'
+
+// The layout entry point imports ArticleDetail, whose Notion renderer is outside
+// this test's scope and is published as ESM by react-notion-x.
+jest.mock('../components/ArticleDetail', () => {
+  const React = require('react')
+  return function MockArticleDetail() {
+    return React.createElement('div')
+  }
+})
 
 jest.mock('@/components/SmartLink', () => {
   const React = require('react')
@@ -113,5 +123,50 @@ describe('linear-docs PostList archive variant', () => {
       'Real author summary'
     )
     expect(container.querySelector('.ld-archive-item')).toBeNull()
+  })
+
+  it('renders every post in an archive month beyond the editorial list limit', () => {
+    const posts = Array.from({ length: 41 }, (_, index) => ({
+      id: `archive-${index + 1}`,
+      title: `Archive ${index + 1}`,
+      slug: `archive-${index + 1}`,
+      publishDay: `2026-11-${String((index % 28) + 1).padStart(2, '0')}`
+    }))
+    const { container } = render(
+      <LayoutArchive
+        archivePosts={{ '2026-11': posts }}
+        locale={{ COMMON: {}, NAV: {} }}
+      />
+    )
+
+    const rows = container.querySelectorAll('.ld-archive-item')
+    expect(rows).toHaveLength(41)
+    expect(rows[40].querySelector('.ld-archive-title').textContent).toBe(
+      'Archive 41'
+    )
+    expect(rows[40].getAttribute('href')).toBe('/archive-41')
+  })
+
+  it('keeps homepage pagination visible for a later page', () => {
+    const { container } = render(
+      <LayoutIndex
+        posts={[
+          { id: 'post-3', title: 'Post 3', slug: 'post-3' },
+          { id: 'post-4', title: 'Post 4', slug: 'post-4' }
+        ]}
+        postCount={41}
+        page='2'
+        siteInfo={{ title: 'Example Blog' }}
+        NOTION_CONFIG={{ POSTS_PER_PAGE: 2 }}
+      />
+    )
+
+    const pagination = container.querySelector('.ld-pagination')
+    expect(pagination).toBeTruthy()
+    expect(pagination.querySelector('[aria-current="page"]').textContent).toBe(
+      '2'
+    )
+    expect(pagination.querySelector('a').getAttribute('href')).toBe('/')
+    expect(pagination.textContent).toContain('21')
   })
 })

@@ -125,6 +125,47 @@ describe('SEO structured data', () => {
     expect(data.headline).toBe('Legacy title')
   })
 
+  it('builds self metadata for a paginated Chinese category and tag', () => {
+    const siteInfo = {
+      title: 'Example Blog',
+      description: 'Example description'
+    }
+    const categoryMeta = getSEOMeta(
+      { category: '前端工程', page: '2', siteInfo },
+      { route: '/category/[category]/page/[page]', query: {} },
+      { COMMON: { CATEGORY: '分类', TAGS: '标签' }, NAV: {} }
+    )
+    expect(categoryMeta.slug).toBe('category/前端工程/page/2')
+    expect(categoryMeta.title).toBe('前端工程 | 分类 | Page 2 | Example Blog')
+
+    const tagMeta = getSEOMeta(
+      { tag: '搜索优化', page: '3', siteInfo },
+      { route: '/tag/[tag]/page/[page]', query: {} },
+      { COMMON: { CATEGORY: '分类', TAGS: '标签' }, NAV: {} }
+    )
+    expect(tagMeta.slug).toBe('tag/搜索优化/page/3')
+    expect(tagMeta.title).toBe('搜索优化 | 标签 | Page 3 | Example Blog')
+  })
+
+  it('canonicalizes taxonomy page one to its root and rejects invalid page markers', () => {
+    const siteInfo = { title: 'Example Blog', description: 'Description' }
+    const rootMeta = getSEOMeta(
+      { category: '中文分类', page: '1', siteInfo },
+      { route: '/category/[category]/page/[page]', query: {} },
+      { COMMON: { CATEGORY: '分类' }, NAV: {} }
+    )
+    expect(rootMeta.slug).toBe('category/中文分类')
+    expect(rootMeta.title).not.toContain('Page 1')
+
+    const invalidMeta = getSEOMeta(
+      { tag: '中文标签', page: undefined, siteInfo },
+      { route: '/tag/[tag]/page/[page]', query: {} },
+      undefined
+    )
+    expect(invalidMeta.slug).toBe('tag/中文标签')
+    expect(invalidMeta.title).not.toMatch(/undefined|NaN|page\/(?:undefined|NaN)/i)
+  })
+
   it('marks search and 404 routes as noindex,follow and keeps other routes indexable', () => {
     const noindexRoutes = [
       '/search',
