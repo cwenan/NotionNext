@@ -754,14 +754,25 @@ const Style = () => {
 
       #theme-linear-docs .ld-prose .notion-quote {
         margin: 20px 0 0;
-        padding: 0 0 0 16px;
-        border-left: 2px solid var(--ld-line);
+        padding: 12px 16px;
+        border-left: 3px solid #d9d8dc;
+        border-radius: 6px;
+        background: var(--ld-surface);
         color: var(--ld-body);
         font-size: 15px;
         line-height: 24px;
       }
       #theme-linear-docs .ld-prose .notion-quote p {
         margin: 0;
+      }
+      #theme-linear-docs .ld-prose .notion-quote p + p {
+        margin-top: 8px;
+      }
+      /* nested Notion quotes keep the same column rhythm without stacking
+         opaque panels */
+      #theme-linear-docs .ld-prose .notion-quote .notion-quote {
+        margin-top: 8px;
+        background: transparent;
       }
 
       #theme-linear-docs .ld-prose .notion-hr {
@@ -839,6 +850,26 @@ const Style = () => {
       #theme-linear-docs .ld-tag-list a:hover {
         color: var(--ld-ink);
         border-color: #d6d5d8;
+      }
+
+      #theme-linear-docs .ld-share {
+        position: relative;
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #theme-linear-docs .ld-share-label {
+        color: var(--ld-muted);
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 510;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      #theme-linear-docs .ld-share button {
+        margin-left: 0;
+        margin-right: 0;
       }
 
       #theme-linear-docs .ld-prev-next {
@@ -1033,6 +1064,80 @@ const Style = () => {
         border-top: 1px solid var(--ld-line);
         color: var(--ld-muted);
         font-size: 15px;
+      }
+
+      /* archive: compact year → month → date/title index (distinct from the
+         editorial index list above) */
+      #theme-linear-docs .ld-archive {
+        margin-top: 32px;
+      }
+      #theme-linear-docs .ld-archive-year + .ld-archive-year {
+        margin-top: 44px;
+      }
+      #theme-linear-docs .ld-archive-year-label {
+        margin: 0;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--ld-line);
+        color: var(--ld-ink);
+        font-size: 20px;
+        line-height: 28px;
+        font-weight: 590;
+        letter-spacing: -0.012em;
+        font-variant-numeric: tabular-nums;
+      }
+      #theme-linear-docs .ld-archive-month {
+        margin-top: 16px;
+      }
+      #theme-linear-docs .ld-archive-month-label {
+        margin: 0;
+        color: var(--ld-muted);
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 510;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+      #theme-linear-docs .ld-archive-list {
+        margin-top: 6px;
+      }
+      #theme-linear-docs .ld-archive-item {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+        align-items: baseline;
+        gap: 16px;
+        padding: 7px 0;
+        border-top: 1px solid var(--ld-line);
+        text-decoration: none;
+      }
+      #theme-linear-docs .ld-archive-list .ld-archive-item:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+      #theme-linear-docs .ld-archive-date {
+        min-height: 18px;
+        color: var(--ld-muted);
+        font-size: 12px;
+        line-height: 18px;
+        letter-spacing: 0;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      #theme-linear-docs .ld-archive-date-empty {
+        display: block;
+      }
+      #theme-linear-docs .ld-archive-title {
+        min-width: 0;
+        color: var(--ld-ink);
+        font-size: 15px;
+        line-height: 22px;
+        font-weight: 510;
+        letter-spacing: -0.011em;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      #theme-linear-docs .ld-archive-item:hover .ld-archive-title {
+        color: #000;
       }
 
       #theme-linear-docs .ld-search-hit {
@@ -1233,6 +1338,10 @@ const Style = () => {
         }
         #theme-linear-docs .ld-prev-next {
           grid-template-columns: 1fr;
+        }
+        #theme-linear-docs .ld-archive-item {
+          grid-template-columns: 76px minmax(0, 1fr);
+          gap: 12px;
         }
       }
 

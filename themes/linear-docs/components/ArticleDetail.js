@@ -2,22 +2,34 @@ import Comment from '@/components/Comment'
 import LazyImage from '@/components/LazyImage'
 import NotionIcon from '@/components/NotionIcon'
 import NotionPage from '@/components/NotionPage'
-import ShareBar from '@/components/ShareBar'
 import WordCount from '@/components/WordCount'
 import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
+import dynamic from 'next/dynamic'
 import { useMemo } from 'react'
 import { getPageTableOfContents } from '@/lib/db/notion/getPageTableOfContents'
 import CONFIG from '../config'
 import Toc from './Toc'
+
+// The shared share bar is expected to be rendered client-only (it reads the
+// current URL and clipboard). Linear Docs keeps that behaviour but narrows the
+// service list at the call site instead of changing the global share config.
+//
+// Note: the existing QrCode component loads qrcodejs from a CDN
+// (cdnjs.cloudflare.com) at hover time; the project has no local QR dependency,
+// so this reuses the site's existing scan-share mechanism rather than adding a
+// new dependency or a third-party request of our own.
+const ShareButtons = dynamic(() => import('@/components/ShareButtons'), {
+  ssr: false
+})
 
 /**
  * Documentation-style article page.
  *
  * Reuses the shared NotionPage / NotionRenderer path for the body (so Notion
  * blocks, heading anchors, equations, code, embeds and the shared SEO all
- * behave exactly as on other themes) and the shared Comment / ShareBar
+ * behave exactly as on other themes) and the shared Comment / ShareButtons
  * components. Layout is the approved 650px article column with an optional
  * 250px sticky TOC.
  */
@@ -60,6 +72,19 @@ export default function ArticleDetail(props) {
     null,
     CONFIG
   )
+
+  // Mirror ShareBar's enable rule (POST_SHARE_BAR_ENABLE + Post type) without
+  // changing the shared component, then pass a theme-local service override.
+  const shareEnabled = useMemo(() => {
+    try {
+      return (
+        Boolean(JSON.parse(siteConfig('POST_SHARE_BAR_ENABLE'))) &&
+        post?.type === 'Post'
+      )
+    } catch {
+      return false
+    }
+  }, [post])
 
   return (
     <main className='ld-content'>
@@ -122,8 +147,15 @@ export default function ArticleDetail(props) {
               </div>
             )}
 
-          {/* 分享 */}
-          <ShareBar post={post} />
+          {/* 分享：Linear Docs 仅保留微信扫码分享 */}
+          {shareEnabled && (
+            <div className='ld-share' id='ld-article-share'>
+              <span className='ld-share-label'>
+                {locale?.COMMON?.SHARE || 'Share'}
+              </span>
+              <ShareButtons post={post} services={['wechat']} />
+            </div>
+          )}
 
           {/* 上一篇 / 下一篇 */}
           {(prev || next) && (

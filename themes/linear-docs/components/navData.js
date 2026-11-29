@@ -5,16 +5,17 @@
  *  - a fixed, existing NotionNext route already declared in
  *    conf/layout-map.config.js (/, /archive, /category, /tag, /search), or
  *  - a real entry produced by the data layer: `customMenu`/`customNav` items
- *    (Notion Menu/Page rows), `categoryOptions`, `latestPosts`, `tagOptions`.
+ *    (Notion Menu/Page rows), `categoryOptions`, `tagOptions`.
  *
  * A "group" renders a parent label row plus an indented child list (the tree
  * treatment). Groups:
  *  - Navigation : default first-level routes + Notion pages (Pages), or the
  *                 custom menu's single-level items when CUSTOM_MENU is on.
  *  - <menu name>: one group per Notion Menu that has SubMenu children.
- *  - Latest     : newest real posts.
  *  - Categories : real categoryOptions.
- *  - Tags       : real tagOptions (most used first).
+ *  - Tags       : real tagOptions (most used first). The group label itself is
+ *                 the only first-level `/tag` link; the rail never renders a
+ *                 separate "Tags" route row or a latest-posts article list.
  */
 
 /**
@@ -242,13 +243,9 @@ const buildDefaultMenu = locale => {
       name: COMMON.CATEGORY || 'Categories',
       href: '/category',
       icon: 'category'
-    },
-    {
-      key: 'route-tag',
-      name: COMMON.TAGS || 'Tags',
-      href: '/tag',
-      icon: 'tag'
     }
+    // `/tag` is intentionally absent: the Tags group label below is its only
+    // first-level entry, so the route is not listed twice.
   ]
 }
 
@@ -262,7 +259,6 @@ export const buildRailGroups = ({
   useCustomMenu,
   categoryOptions,
   tagOptions,
-  latestPosts,
   config
 }) => {
   const groups = []
@@ -326,37 +322,6 @@ export const buildRailGroups = ({
       labelHref: null,
       rows
     })
-  }
-
-  // ---- latest posts ----
-  const latestCount =
-    typeof config?.LINEAR_DOCS_NAV_LATEST === 'number'
-      ? config.LINEAR_DOCS_NAV_LATEST
-      : 0
-  if (latestCount > 0 && Array.isArray(latestPosts) && latestPosts.length > 0) {
-    const rows = latestPosts
-      .map(post => {
-        const rawHref = post.href || (post.slug ? `/${post.slug}` : null)
-        if (!post.title || !rawHref) return null
-        const href = sanitizeHref(rawHref)
-        if (!href) return null
-        return {
-          key: `latest-${post.id || post.slug || post.title}`,
-          name: post.title,
-          href,
-          icon: 'article'
-        }
-      })
-      .filter(Boolean)
-      .slice(0, latestCount)
-    if (rows.length > 0) {
-      groups.push({
-        key: 'latest',
-        label: COMMON.LATEST_POSTS || 'Latest',
-        labelHref: '/archive',
-        rows
-      })
-    }
   }
 
   // ---- categories ----
@@ -444,14 +409,8 @@ export const buildFooterLinks = ({ locale, config }) => {
       icon: 'category'
     })
   }
-  if (config?.LINEAR_DOCS_FOOTER_TAG !== false) {
-    links.push({
-      key: 'f-tag',
-      name: COMMON.TAGS || 'Tags',
-      href: '/tag',
-      icon: 'tag'
-    })
-  }
+  // No footer `/tag` link: tags stay in the Tags group (parent link + rows),
+  // so the rail never repeats a standalone first-level tag route.
   return links
 }
 
