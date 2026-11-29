@@ -58,6 +58,7 @@ describe('linear-docs navData', () => {
     })
     const guide = groups.find(g => g.label === 'Guide')
     expect(guide).toBeTruthy()
+    expect(guide.primary).toBe(true)
     expect(guide.labelHref).toBe('/guide')
     expect(guide.rows.map(r => r.href)).toEqual([
       '/guide/install',
@@ -85,6 +86,13 @@ describe('linear-docs navData', () => {
       config
     })
     expect(groups.find(g => g.key === 'latest')).toBeUndefined()
+    expect(groups.map(g => g.key)).toEqual([
+      'menu-default',
+      'categories',
+      'tags'
+    ])
+    expect(groups.filter(g => g.primary)).toHaveLength(1)
+    expect(groups[0].primary).toBe(true)
 
     const cats = groups.find(g => g.key === 'categories')
     expect(cats.rows[0].href).toBe('/category/Notes')
@@ -96,9 +104,17 @@ describe('linear-docs navData', () => {
     expect(tags.rows.map(r => r.href)).toEqual(['/tag/css', '/tag/react'])
   })
 
-  it('builds footer links from existing routes without repeating /tag', () => {
+  it('builds a single independent tools footer entry', () => {
     const links = buildFooterLinks({ locale, config: {} })
-    expect(links.map(l => l.href)).toEqual(['/', '/archive', '/category'])
+    expect(links).toEqual([
+      {
+        key: 'f-tools',
+        name: '工具导航',
+        href: '/tools',
+        icon: 'tools'
+      }
+    ])
+    expect(buildFooterLinks({ locale, config: { LINEAR_DOCS_FOOTER_TOOLS: false } })).toEqual([])
   })
 
   it('matches aria-current for nested real routes', () => {

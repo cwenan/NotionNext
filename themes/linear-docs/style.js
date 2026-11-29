@@ -311,6 +311,46 @@ const Style = () => {
         margin-top: 18px;
       }
 
+      /* Primary Home/Archive/Categories group: a quiet panel that sits one
+         step above the taxonomy groups. Local styling only — the tag group
+         keeps the plain rail treatment. */
+      #theme-linear-docs .ld-rail-group-primary {
+        margin: 18px 10px 0;
+        padding: 6px 0 8px;
+        border: 1px solid var(--ld-line);
+        border-radius: var(--ld-radius-card);
+        background: var(--ld-surface);
+      }
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-label {
+        color: var(--ld-ink);
+        font-weight: 530;
+      }
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-list {
+        margin-top: 4px;
+        padding-left: 0;
+      }
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-list a {
+        height: 34px;
+        margin: 0 8px;
+        color: var(--ld-body);
+      }
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-list a::before,
+      #theme-linear-docs .ld-rail-group-primary::after {
+        display: none;
+      }
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-list a svg {
+        opacity: 0.7;
+      }
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-list a:hover,
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-list a[aria-current='page'] {
+        background: var(--ld-bg);
+        color: var(--ld-ink);
+      }
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-list a:hover svg,
+      #theme-linear-docs .ld-rail-group-primary .ld-rail-list a[aria-current='page'] svg {
+        opacity: 1;
+      }
+
       /* tree hierarchy: the group label is the parent row and the <ul> its
          children. Indentation is 8px of padding on the list. The spine and the
          per-row turns are decorative pseudo-elements only (pointer-events:
@@ -1066,6 +1106,50 @@ const Style = () => {
         font-size: 15px;
       }
 
+      /* tools page: a single explicit placeholder card, no invented entries */
+      #theme-linear-docs .ld-tools-placeholder {
+        margin-top: 32px;
+        padding: 22px 24px;
+        border: 1px solid var(--ld-line);
+        border-radius: var(--ld-radius-card);
+        background: var(--ld-surface);
+      }
+      #theme-linear-docs .ld-tools-placeholder h2 {
+        margin: 0;
+        color: var(--ld-ink);
+        font-size: 17px;
+        line-height: 27px;
+        font-weight: 590;
+        letter-spacing: -0.012em;
+      }
+      #theme-linear-docs .ld-tools-placeholder p {
+        margin: 8px 0 0;
+        color: var(--ld-body);
+        font-size: 15px;
+        line-height: 24px;
+      }
+      #theme-linear-docs .ld-tools-back {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        margin-top: 20px;
+        padding: 0 14px;
+        border: 1px solid var(--ld-line);
+        border-radius: var(--ld-radius-row);
+        color: var(--ld-ink);
+        font-size: 14px;
+        line-height: 21px;
+        font-weight: 510;
+        text-decoration: none;
+        transition:
+          background-color 150ms ease,
+          border-color 150ms ease;
+      }
+      #theme-linear-docs .ld-tools-back:hover {
+        background: var(--ld-surface);
+        border-color: #d6d5d8;
+      }
+
       /* archive: compact year → month → date/title index (distinct from the
          editorial index list above) */
       #theme-linear-docs .ld-archive {
@@ -1310,6 +1394,26 @@ const Style = () => {
         }
         #theme-linear-docs .ld-content {
           padding: 88px 20px 40px;
+        }
+        #theme-linear-docs .ld-menu-btn {
+          width: 44px;
+          height: 44px;
+        }
+        /* comfortable touch targets inside the off-canvas drawer */
+        #theme-linear-docs .ld-rail-group-primary {
+          margin: 16px 10px 0;
+        }
+        #theme-linear-docs .ld-rail-group-primary .ld-rail-list a,
+        #theme-linear-docs .ld-rail-list a {
+          height: 44px;
+        }
+        #theme-linear-docs .ld-rail-footer a,
+        #theme-linear-docs .ld-tools-back {
+          height: 44px;
+        }
+        #theme-linear-docs .ld-share button {
+          width: 44px;
+          height: 44px;
         }
       }
 

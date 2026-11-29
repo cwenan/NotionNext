@@ -27,6 +27,9 @@ export const buildCrumbs = ({ router, locale, post, category, tag, page }) => {
   if (route === '/tag') {
     return [home, { name: COMMON.TAGS || 'Tags' }]
   }
+  if (route === '/tools') {
+    return [home, { name: NAV.TOOLS || '工具导航' }]
+  }
   if (route.startsWith('/search')) {
     return [home, { name: NAV.SEARCH || 'Search' }]
   }

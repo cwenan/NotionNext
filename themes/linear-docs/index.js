@@ -14,6 +14,7 @@ import Lock from './components/Lock'
 import Pagination from './components/Pagination'
 import PostList, { buildArchiveSections } from './components/PostList'
 import Sidebar from './components/Sidebar'
+import ToolsPlaceholder from './components/ToolsPlaceholder'
 import Topbar, { copyArticleText } from './components/Topbar'
 import { Style } from './style'
 import { buildCrumbs, getPagePrefix } from './components/pageUtils'
@@ -399,6 +400,14 @@ const LayoutSlug = props => {
 }
 
 /**
+ * Tools index: an independent placeholder page, linked from the rail footer.
+ */
+const LayoutTools = props => {
+  const { locale } = useGlobal()
+  return <ToolsPlaceholder locale={locale} />
+}
+
+/**
  * 404.
  */
 const Layout404 = props => {
@@ -469,5 +478,6 @@ export {
   LayoutSearch,
   LayoutSlug,
   LayoutTagIndex,
+  LayoutTools,
   CONFIG as THEME_CONFIG
 }

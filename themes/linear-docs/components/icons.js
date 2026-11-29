@@ -157,6 +157,14 @@ export const IconCalendar = () =>
     </>
   )
 
+export const IconTools = () =>
+  wrap(
+    <>
+      <path d='M9.9 3.4a2.9 2.9 0 0 0-3.7 3.7L3 10.3a1.7 1.7 0 0 0 2.4 2.4l3.2-3.2a2.9 2.9 0 0 0 3.7-3.7l-1.8 1.8-2.1-.6-.6-2.1z' />
+      <path d='m9.6 9.6 3.1 3.1' strokeWidth={1.3} />
+    </>
+  )
+
 /**
  * Pick a chrome icon for a navigation row from its type so the rail does not
  * depend on Notion page icons (which may be emoji or empty).
@@ -179,6 +187,8 @@ export const navIconFor = kind => {
       return IconMail
     case 'article':
       return IconDoc
+    case 'tools':
+      return IconTools
     default:
       return IconDoc
   }

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import ShareButtons from '@/components/ShareButtons'
+import ShareButtons, { WechatIcon } from '@/components/ShareButtons'
 
 const mockConfig = {
   POSTS_SHARE_SERVICES: 'facebook,wechat',
@@ -193,5 +193,22 @@ describe('ShareButtons WeChat interaction state', () => {
   it('renders a repeated WeChat override only once', () => {
     render(<ShareButtons post={post} services={['wechat', 'wechat']} />)
     expect(screen.getAllByRole('button', { name: 'wechat' })).toHaveLength(1)
+  })
+})
+
+describe('ShareButtons WeChat brand icon', () => {
+  it('draws a single inline brand glyph instead of an icon-font symbol', () => {
+    const { container } = render(<WechatIcon />)
+    expect(container.querySelector('svg path')).toBeInTheDocument()
+    expect(container.querySelector('i')).toBeNull()
+  })
+
+  it('keeps the green button and white inline glyph on the WeChat entry', () => {
+    render(<ShareButtons post={post} services={['wechat']} />)
+    const wechat = getWechat()
+    expect(wechat).toHaveStyle({ backgroundColor: '#07c160', color: '#fff' })
+    expect(wechat.querySelector('svg path')).toBeInTheDocument()
+    expect(wechat.querySelector('.fa-weixin')).toBeNull()
+    expect(wechat).toHaveAttribute('title', 'wechat')
   })
 })

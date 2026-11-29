@@ -7,7 +7,7 @@ import WechatFollow from './WechatFollow'
 
 /**
  * Left documentation rail: brand bar + search disclosure + scrollable body
- * (grouped nav tree + WeChat follow card) + first-level footer nav.
+ * (grouped nav tree + WeChat follow card) + a single tools footer entry.
  *
  * Renders only real routes/data (see navData.js). On small screens the whole
  * rail becomes an off-canvas drawer controlled by the menu button in the
@@ -164,7 +164,11 @@ const Sidebar = ({
               </div>
             )}
             {filteredGroups.map(group => (
-              <div className='ld-rail-group' key={group.key}>
+              <div
+                className={
+                  'ld-rail-group' + (group.primary ? ' ld-rail-group-primary' : '')
+                }
+                key={group.key}>
                 {group.label &&
                   (group.labelHref ? (
                     <SmartLink
