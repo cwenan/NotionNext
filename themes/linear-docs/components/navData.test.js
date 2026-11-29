@@ -12,7 +12,6 @@ const locale = {
 
 const config = {
   LINEAR_DOCS_NAV_CATEGORIES: true,
-  LINEAR_DOCS_NAV_LATEST: 2,
   LINEAR_DOCS_NAV_TAGS: true,
   LINEAR_DOCS_NAV_TAGS_COUNT: 2
 }
@@ -26,13 +25,13 @@ describe('linear-docs navData', () => {
       useCustomMenu: false,
       categoryOptions: [],
       tagOptions: [],
-      latestPosts: [],
       config
     })
     const navGroup = groups.find(g => g.key === 'menu-default')
     expect(navGroup).toBeTruthy()
     const hrefs = navGroup.rows.map(r => r.href)
-    expect(hrefs).toEqual(['/', '/archive', '/category', '/tag'])
+    // `/tag` is not a standalone row; the Tags group label is its only link.
+    expect(hrefs).toEqual(['/', '/archive', '/category'])
   })
 
   it('turns a Notion menu with submenus into a labelled parent group', () => {
@@ -55,7 +54,6 @@ describe('linear-docs navData', () => {
       useCustomMenu: true,
       categoryOptions: [],
       tagOptions: [],
-      latestPosts: [],
       config
     })
     const guide = groups.find(g => g.label === 'Guide')
@@ -67,7 +65,7 @@ describe('linear-docs navData', () => {
     ])
   })
 
-  it('uses latest posts and taxonomy options, keeping only real hrefs', () => {
+  it('uses taxonomy options and never renders a latest-posts article group', () => {
     const groups = buildRailGroups({
       locale,
       customMenu: [],
@@ -86,20 +84,21 @@ describe('linear-docs navData', () => {
       ],
       config
     })
-    const latest = groups.find(g => g.key === 'latest')
-    expect(latest.rows.map(r => r.href)).toEqual(['/first', '/third'])
+    expect(groups.find(g => g.key === 'latest')).toBeUndefined()
 
     const cats = groups.find(g => g.key === 'categories')
     expect(cats.rows[0].href).toBe('/category/Notes')
 
     const tags = groups.find(g => g.key === 'tags')
+    // the group label is the only first-level `/tag` link
+    expect(tags.labelHref).toBe('/tag')
     // most used first, capped at 2
     expect(tags.rows.map(r => r.href)).toEqual(['/tag/css', '/tag/react'])
   })
 
-  it('builds footer links from existing routes', () => {
+  it('builds footer links from existing routes without repeating /tag', () => {
     const links = buildFooterLinks({ locale, config: {} })
-    expect(links.map(l => l.href)).toEqual(['/', '/archive', '/category', '/tag'])
+    expect(links.map(l => l.href)).toEqual(['/', '/archive', '/category'])
   })
 
   it('matches aria-current for nested real routes', () => {
@@ -338,8 +337,7 @@ describe('linear-docs navData', () => {
         useCustomMenu: true,
         categoryOptions: [],
         tagOptions: [],
-        latestPosts: [],
-        config
+          config
       })
       const guide = groups.find(g => g.label === 'Guide')
       expect(guide.labelHref).toBe('/guide')
@@ -352,28 +350,7 @@ describe('linear-docs navData', () => {
       expect(allHrefs.includes('javascript:alert(1)')).toBe(false)
     })
 
-    it('validates latestPosts hrefs (not only toRow)', () => {
-      const groups = buildRailGroups({
-        locale,
-        customMenu: [],
-        customNav: [],
-        useCustomMenu: false,
-        categoryOptions: [],
-        tagOptions: [],
-        latestPosts: [
-          { title: 'Js', href: 'javascript:alert(1)' },
-          { title: 'Rel', href: '//evil.com' },
-          { title: 'Trav', slug: '../evil' },
-          { title: 'Enc', slug: '%2e%2e/evil' },
-          { title: 'Good', slug: 'first' }
-        ],
-        config
-      })
-      const latest = groups.find(g => g.key === 'latest')
-      expect(latest.rows.map(r => r.href)).toEqual(['/first'])
-    })
-
-    it('drops percent-encoded format chars through customMenu and latestPosts', () => {
+    it('drops percent-encoded format chars through customMenu', () => {
       const groups = buildRailGroups({
         locale,
         customMenu: [
@@ -394,18 +371,10 @@ describe('linear-docs navData', () => {
         useCustomMenu: true,
         categoryOptions: [],
         tagOptions: [],
-        latestPosts: [
-          { title: 'Zw', href: '/post/%E2%80%8By' },
-          { title: 'Bidi', slug: 'post/%E2%80%AE' },
-          { title: 'Hi', href: '/%E4%B8%AD%E6%96%87/post' }
-        ],
         config
       })
       const guide = groups.find(g => g.label === 'Guide')
       expect(guide.rows.map(r => r.href)).toEqual(['/guide/install'])
-      const latest = groups.find(g => g.key === 'latest')
-      // encoded ZWSP and bidi dropped; safe encoded Chinese kept verbatim
-      expect(latest.rows.map(r => r.href)).toEqual(['/%E4%B8%AD%E6%96%87/post'])
     })
 
     it('drops traversal names from encoded taxonomy routes', () => {
@@ -416,8 +385,7 @@ describe('linear-docs navData', () => {
         useCustomMenu: false,
         categoryOptions: [{ name: '..' }, { name: 'Notes', count: 1 }],
         tagOptions: [{ name: '..', count: 9 }, { name: 'ts', count: 1 }],
-        latestPosts: [],
-        config
+          config
       })
       const cats = groups.find(g => g.key === 'categories')
       expect(cats.rows.map(r => r.href)).toEqual(['/category/Notes'])

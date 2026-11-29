@@ -3,7 +3,7 @@ import { useGlobal } from '@/lib/global'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 const QrCode = dynamic(() => import('@/components/QrCode'), { ssr: false })
 const BASE_BUTTON_CLASS =
@@ -66,7 +66,7 @@ const SHARE_BG_CLASS = {
  * @param {*} param0
  * @returns
  */
-const ShareButtons = ({ post }) => {
+const ShareButtons = ({ post, services: servicesOverride }) => {
   const router = useRouter()
   const [shareUrl, setShareUrl] = useState(siteConfig('LINK') + router.asPath)
   const title = post?.title || siteConfig('TITLE')
@@ -76,10 +76,19 @@ const ShareButtons = ({ post }) => {
   const body =
     post?.title + ' | ' + title + ' ' + shareUrl + ' ' + post?.summary
 
-  const services = siteConfig('POSTS_SHARE_SERVICES').split(',')
+  // Optional per-call override (e.g. a theme that only wants WeChat). Default
+  // stays exactly the configured POSTS_SHARE_SERVICES list. Repeated entries in
+  // an override are collapsed so a theme cannot render duplicate aria labels or
+  // duplicate popover ids (no new config option involved).
+  const services = Array.isArray(servicesOverride)
+    ? Array.from(new Set(servicesOverride))
+    : siteConfig('POSTS_SHARE_SERVICES').split(',')
   const titleWithSiteInfo = title + ' | ' + siteConfig('TITLE')
   const { locale } = useGlobal()
   const [qrCodeShow, setQrCodeShow] = useState(false)
+  // Unique per instance so aria-controls stays valid even if a page renders
+  // more than one ShareButtons (e.g. article body + floating share bar).
+  const wechatPopoverId = useId()
 
   const copyUrl = () => {
     const decodedUrl = decodeURIComponent(shareUrl)
@@ -92,6 +101,47 @@ const ShareButtons = ({ post }) => {
   }
   const closePopover = () => {
     setQrCodeShow(false)
+  }
+  // Hover and focus are independent reasons to keep the popover visible. Track
+  // both so a mouseleave while the button is still keyboard-focused (or a blur
+  // while the pointer is still over the button) does not hide the QR code.
+  const hoveredRef = useRef(false)
+  const focusedRef = useRef(false)
+  const closePopoverIfIdle = () => {
+    if (!hoveredRef.current && !focusedRef.current) {
+      closePopover()
+    }
+  }
+  const handleWechatMouseEnter = () => {
+    hoveredRef.current = true
+    openPopover()
+  }
+  const handleWechatMouseLeave = () => {
+    hoveredRef.current = false
+    closePopoverIfIdle()
+  }
+  const handleWechatFocus = () => {
+    focusedRef.current = true
+    openPopover()
+  }
+  const handleWechatBlur = () => {
+    focusedRef.current = false
+    closePopoverIfIdle()
+  }
+  // Keyboard support: native <button> already turns Enter/Space into clicks,
+  // but handle them here too so explicit key activation works everywhere.
+  // Opening is idempotent (never toggles) so mouse-focus + click cannot cancel
+  // the popover that focus just opened.
+  const handleWechatKeyDown = event => {
+    if (event.key === 'Escape') {
+      closePopover()
+    } else if (
+      event.key === 'Enter' ||
+      event.key === ' ' ||
+      event.key === 'Spacebar'
+    ) {
+      openPopover()
+    }
   }
   const openRedirectShare = base => {
     if (!shareUrl || typeof window === 'undefined') return
@@ -229,16 +279,23 @@ const ShareButtons = ({ post }) => {
           case 'wechat':
             return (
               <button
-                onMouseEnter={openPopover}
-                onMouseLeave={closePopover}
+                type='button'
+                onMouseEnter={handleWechatMouseEnter}
+                onMouseLeave={handleWechatMouseLeave}
+                onFocus={handleWechatFocus}
+                onBlur={handleWechatBlur}
+                onClick={openPopover}
+                onKeyDown={handleWechatKeyDown}
                 aria-label={singleService}
+                aria-expanded={qrCodeShow}
+                aria-controls={wechatPopoverId}
                 key={singleService}
                 className={`${BASE_BUTTON_CLASS} bg-green-600`}
                 title={singleService}>
                 <i className={`fab fa-weixin ${ICON_CLASS}`} />
                 <div className='absolute'>
                   <div
-                    id='pop'
+                    id={wechatPopoverId}
                     className={
                       (qrCodeShow ? 'opacity-100 ' : ' invisible opacity-0') +
                       ' z-40 absolute bottom-10 -left-10 bg-white shadow-xl transition-all duration-200 text-center'

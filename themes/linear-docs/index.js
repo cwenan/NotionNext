@@ -12,7 +12,7 @@ import CONFIG from './config'
 import Fonts from './components/Fonts'
 import Lock from './components/Lock'
 import Pagination from './components/Pagination'
-import PostList from './components/PostList'
+import PostList, { buildArchiveSections } from './components/PostList'
 import Sidebar from './components/Sidebar'
 import Topbar, { copyArticleText } from './components/Topbar'
 import { Style } from './style'
@@ -121,7 +121,6 @@ const LayoutBase = props => {
         useCustomMenu={Boolean(siteConfig('CUSTOM_MENU'))}
         categoryOptions={props.categoryOptions}
         tagOptions={props.tagOptions}
-        latestPosts={props.latestPosts}
         config={CONFIG}
       />
 
@@ -266,7 +265,7 @@ const LayoutSearch = props => {
 const LayoutArchive = props => {
   const { locale } = useGlobal()
   const { archivePosts = {} } = props
-  const titles = Object.keys(archivePosts)
+  const sections = buildArchiveSections(archivePosts)
   return (
     <main className='ld-content'>
       <div className='ld-article-col'>
@@ -274,21 +273,33 @@ const LayoutArchive = props => {
           <div className='ld-eyebrow'>{locale?.NAV?.ARCHIVE || 'Archive'}</div>
           <h1>{locale?.NAV?.ARCHIVE || 'Archive'}</h1>
         </div>
-        {titles.length === 0 ? (
+        {sections.length === 0 ? (
           <div className='ld-empty'>
             {locale?.COMMON?.NO_RESULTS_FOUND || 'Nothing here yet'}
           </div>
         ) : (
-          titles.map(title => (
-            <section key={title} style={{ marginTop: 32 }}>
-              <div className='ld-eyebrow'>{title}</div>
-              <PostList
-                posts={limitPosts(archivePosts[title])}
-                showSummary={false}
-                locale={locale}
-              />
-            </section>
-          ))
+          <div className='ld-archive' id='ld-archive'>
+            {sections.map(section => (
+              <section className='ld-archive-year' key={section.key}>
+                {section.label && (
+                  <h2 className='ld-archive-year-label'>{section.label}</h2>
+                )}
+                {section.months.map(month => (
+                  <div className='ld-archive-month' key={month.key}>
+                    {month.label && (
+                      <h3 className='ld-archive-month-label'>{month.label}</h3>
+                    )}
+                    <PostList
+                      posts={limitPosts(month.posts)}
+                      variant='archive'
+                      showSummary={false}
+                      locale={locale}
+                    />
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
         )}
       </div>
     </main>

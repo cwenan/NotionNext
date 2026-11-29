@@ -23,7 +23,6 @@ const Sidebar = ({
   useCustomMenu,
   categoryOptions,
   tagOptions,
-  latestPosts,
   config,
   siteTitle
 }) => {
@@ -43,7 +42,6 @@ const Sidebar = ({
         useCustomMenu,
         categoryOptions,
         tagOptions,
-        latestPosts,
         config
       }),
     [
@@ -53,7 +51,6 @@ const Sidebar = ({
       useCustomMenu,
       categoryOptions,
       tagOptions,
-      latestPosts,
       config
     ]
   )
