@@ -6,6 +6,27 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 
+const DEFAULT_ROBOTS_CONTENT =
+  'follow, index, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+const NOINDEX_ROBOTS_CONTENT = 'noindex, follow'
+
+// 搜索页及其分页、404 不参与索引，但保留 follow 让爬虫读到 noindex。
+const NOINDEX_ROUTES = new Set([
+  '/search',
+  '/search/[keyword]',
+  '/search/[keyword]/page/[page]',
+  '/404'
+])
+
+/**
+ * 根据当前路由返回 meta robots 内容。
+ * 普通首页、文章、归档、标签、分类仍可索引。
+ * @param {*} route next/router 的 route
+ * @returns {string}
+ */
+export const getRobotsContent = route =>
+  NOINDEX_ROUTES.has(route) ? NOINDEX_ROBOTS_CONTENT : DEFAULT_ROBOTS_CONTENT
+
 /**
  * 页面的Head头，有用于SEO
  * @param {*} param0
@@ -125,7 +146,7 @@ const SEO = props => {
         name='viewport'
         content='width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0'
       />
-      <meta name='robots' content='follow, index, max-snippet:-1, max-image-preview:large, max-video-preview:-1' />
+      <meta name='robots' content={getRobotsContent(router.route)} />
       <meta charSet='UTF-8' />
       <meta name='format-detection' content='telephone=no' />
       <meta name='mobile-web-app-capable' content='yes' />
@@ -289,10 +310,14 @@ export const generateStructuredData = (
 
   // 如果是文章页面，添加文章结构化数据
   if (meta?.type === 'Post') {
-    return {
+    const articleSection = Array.isArray(meta.category)
+      ? meta.category[0]
+      : meta.category
+    const blogPosting = {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
-      headline: meta.title,
+      // headline 用原文章标题；meta.title 可能带站名，仅用于网页 title。
+      headline: meta.headline || meta.title,
       description: meta.description,
       image: image,
       url: url,
@@ -314,9 +339,15 @@ export const generateStructuredData = (
         '@type': 'WebPage',
         '@id': url
       },
-      keywords: meta.tags?.join(', '),
-      articleSection: meta.category
+      keywords: meta.tags?.join(', ')
     }
+
+    // 无分类时不输出空 articleSection
+    if (articleSection) {
+      blogPosting.articleSection = articleSection
+    }
+
+    return blogPosting
   }
 
   return baseData
@@ -348,7 +379,7 @@ const getIsoTime = value => {
  * @param {*} props
  * @param {*} router
  */
-const getSEOMeta = (props, router, locale) => {
+export const getSEOMeta = (props, router, locale) => {
   const { post, siteInfo, tag, category, page } = props
   const keyword = router?.query?.s
 
@@ -449,6 +480,8 @@ const getSEOMeta = (props, router, locale) => {
         title: post
           ? `${post?.title} | ${siteInfo?.title}`
           : `${siteInfo?.title} | loading`,
+        // 网页 title 保留站名；结构化数据 headline 用原文章标题。
+        headline: post?.title,
         description: post?.summary,
         type: post?.type,
         slug: post?.slug,

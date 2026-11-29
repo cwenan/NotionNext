@@ -1,4 +1,8 @@
-import { generateStructuredData } from '@/components/SEO'
+import {
+  generateStructuredData,
+  getRobotsContent,
+  getSEOMeta
+} from '@/components/SEO'
 
 describe('SEO structured data', () => {
   const siteInfo = {
@@ -57,6 +61,94 @@ describe('SEO structured data', () => {
       '@type': 'WebSite',
       name: 'Example Blog',
       url: 'https://example.com'
+    })
+  })
+
+  it('omits articleSection when the post has no category', () => {
+    const data = generateStructuredData(
+      {
+        type: 'Post',
+        title: 'No category',
+        publishTime: '2026-07-01T00:00:00.000Z',
+        category: ''
+      },
+      siteInfo,
+      'https://example.com/article/no-category',
+      '',
+      'Example Author',
+      'https://example.com'
+    )
+
+    expect(data).not.toHaveProperty('articleSection')
+  })
+
+  it('keeps headline as the original post title while the page title keeps the site name', () => {
+    const meta = getSEOMeta(
+      {
+        post: {
+          title: 'Original post title',
+          type: 'Post',
+          summary: 'Summary',
+          slug: 'post/original'
+        },
+        siteInfo
+      },
+      { route: '/[prefix]/[slug]' },
+      {}
+    )
+
+    expect(meta.title).toBe('Original post title | Example Blog')
+    expect(meta.headline).toBe('Original post title')
+
+    const data = generateStructuredData(
+      meta,
+      siteInfo,
+      'https://example.com/post/original',
+      'https://example.com/cover.png',
+      'Example Author',
+      'https://example.com'
+    )
+
+    expect(data.headline).toBe('Original post title')
+  })
+
+  it('supports older callers that only provide meta.title', () => {
+    const data = generateStructuredData(
+      { type: 'Post', title: 'Legacy title' },
+      siteInfo,
+      'https://example.com/legacy',
+      '',
+      'Example Author',
+      'https://example.com'
+    )
+
+    expect(data.headline).toBe('Legacy title')
+  })
+
+  it('marks search and 404 routes as noindex,follow and keeps other routes indexable', () => {
+    const noindexRoutes = [
+      '/search',
+      '/search/[keyword]',
+      '/search/[keyword]/page/[page]',
+      '/404'
+    ]
+    noindexRoutes.forEach(route => {
+      expect(getRobotsContent(route)).toBe('noindex, follow')
+    })
+
+    const indexableRoutes = [
+      '/',
+      '/archive',
+      '/[prefix]/[slug]',
+      '/tag/[tag]',
+      '/tag/[tag]/page/[page]',
+      '/category/[category]',
+      '/category/[category]/page/[page]'
+    ]
+    indexableRoutes.forEach(route => {
+      const content = getRobotsContent(route)
+      expect(content).toContain('index')
+      expect(content).not.toContain('noindex')
     })
   })
 })
