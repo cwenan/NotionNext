@@ -15,11 +15,8 @@ const CONFIG = {
   LINEAR_DOCS_NAV_TAGS: true, // show a Tags group listing the most used tags
   LINEAR_DOCS_NAV_TAGS_COUNT: 6, // how many tags to list when the Tags group is on
 
-  // Footer navigation (first-level links at the bottom of the rail)
-  LINEAR_DOCS_FOOTER_HOME: true,
-  LINEAR_DOCS_FOOTER_ARCHIVE: true,
-  LINEAR_DOCS_FOOTER_CATEGORY: true,
-  LINEAR_DOCS_FOOTER_TAG: true,
+  // Footer navigation (single independent tools entry at the bottom of the rail)
+  LINEAR_DOCS_FOOTER_TOOLS: true,
 
   // Article page actions
   LINEAR_DOCS_COPY_ARTICLE: true, // "copy article" button in the content topbar

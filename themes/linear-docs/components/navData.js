@@ -293,6 +293,7 @@ export const buildRailGroups = ({
         key: 'menu-single',
         label: NAV.NAVIGATOR || 'Navigation',
         labelHref: null,
+        primary: true,
         rows: singles
       })
     }
@@ -301,6 +302,7 @@ export const buildRailGroups = ({
         key: 'menu-default',
         label: NAV.NAVIGATOR || 'Navigation',
         labelHref: null,
+        primary: true,
         rows: buildDefaultMenu(locale)
       })
     }
@@ -320,11 +322,19 @@ export const buildRailGroups = ({
       key: 'menu-default',
       label: NAV.NAVIGATOR || 'Navigation',
       labelHref: null,
+      primary: true,
       rows
     })
   }
 
   // ---- categories ----
+  // Custom menus can produce several labelled groups and no standalone single
+  // rows. In that case the topmost group still is the primary navigation, so
+  // give it the same quiet emphasis (never the Categories/Tags groups below).
+  if (groups.length > 0 && !groups.some(group => group.primary)) {
+    groups[0].primary = true
+  }
+
   if (
     config?.LINEAR_DOCS_NAV_CATEGORIES !== false &&
     Array.isArray(categoryOptions) &&
@@ -384,34 +394,21 @@ export const buildRailGroups = ({
 
 /**
  * First-level footer navigation at the bottom of the rail.
- * Uses only real existing routes; each entry is individually toggleable.
+ * The footer is a single independent "tools" entry: the primary
+ * Home/Archive/Categories links already live in the main nav group above.
+ * The tools page is a local route at `/tools`; it starts as an explicit
+ * placeholder and links back to the blog.
  */
 export const buildFooterLinks = ({ locale, config }) => {
-  const NAV = locale?.NAV || {}
-  const COMMON = locale?.COMMON || {}
-  const links = []
-  if (config?.LINEAR_DOCS_FOOTER_HOME !== false) {
-    links.push({ key: 'f-home', name: NAV.INDEX || 'Home', href: '/', icon: 'home' })
-  }
-  if (config?.LINEAR_DOCS_FOOTER_ARCHIVE !== false) {
-    links.push({
-      key: 'f-archive',
-      name: NAV.ARCHIVE || 'Archive',
-      href: '/archive',
-      icon: 'archive'
-    })
-  }
-  if (config?.LINEAR_DOCS_FOOTER_CATEGORY !== false) {
-    links.push({
-      key: 'f-category',
-      name: COMMON.CATEGORY || 'Categories',
-      href: '/category',
-      icon: 'category'
-    })
-  }
-  // No footer `/tag` link: tags stay in the Tags group (parent link + rows),
-  // so the rail never repeats a standalone first-level tag route.
-  return links
+  if (config?.LINEAR_DOCS_FOOTER_TOOLS === false) return []
+  return [
+    {
+      key: 'f-tools',
+      name: locale?.NAV?.TOOLS || '工具导航',
+      href: '/tools',
+      icon: 'tools'
+    }
+  ]
 }
 
 /**
