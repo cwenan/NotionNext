@@ -2,6 +2,7 @@ import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { createSiteUrl, normalizeSiteUrl } from '@/lib/sitemap-utils'
 import { isHttpLink, loadExternalResource } from '@/lib/utils'
+import { getPostDescription, toSafeText } from '@/lib/utils/postExcerpt'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useEffect } from 'react'
@@ -11,11 +12,14 @@ const DEFAULT_ROBOTS_CONTENT =
 const NOINDEX_ROBOTS_CONTENT = 'noindex, follow'
 
 // 搜索页及其分页、404 不参与索引，但保留 follow 让爬虫读到 noindex。
+// /tools 目前只是结构占位（无工具内容），同样 noindex,follow 且不进 sitemap；
+// 等实际工具内容上线后再单独评估是否可索引。
 const NOINDEX_ROUTES = new Set([
   '/search',
   '/search/[keyword]',
   '/search/[keyword]/page/[page]',
-  '/404'
+  '/404',
+  '/tools'
 ])
 
 /**
@@ -85,7 +89,10 @@ const SEO = props => {
   }
   const TITLE = siteConfig('TITLE')
   const title = meta?.title || TITLE
-  const description = meta?.description || `${siteInfo?.description}`
+  // meta/OG/Twitter/JSON-LD 共用同一份安全描述：优先 meta.description，
+  // 回退站点描述，最后退回空字符串，绝不输出 undefined/null 字面量。
+  const description =
+    toSafeText(meta?.description) || toSafeText(siteInfo?.description)
   const type = meta?.type === 'Post' ? 'article' : meta?.type || 'website'
   const language =
     router?.locale || siteConfig('LANG', 'zh-CN', NOTION_CONFIG)
@@ -288,11 +295,14 @@ export const generateStructuredData = (
   author,
   siteUrl
 ) => {
+  // 与组件内的 meta/OG/Twitter 使用同一安全描述选择策略。
+  const description =
+    toSafeText(meta?.description) || toSafeText(siteInfo?.description)
   const baseData = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: siteInfo?.title,
-    description: siteInfo?.description,
+    description,
     url: siteUrl,
     author: {
       '@type': 'Person',
@@ -318,7 +328,7 @@ export const generateStructuredData = (
       '@type': 'BlogPosting',
       // headline 用原文章标题；meta.title 可能带站名，仅用于网页 title。
       headline: meta.headline || meta.title,
-      description: meta.description,
+      description,
       image: image,
       url: url,
       datePublished: meta.publishTime,
@@ -384,11 +394,12 @@ export const getSEOMeta = (props, router, locale) => {
   const keyword = router?.query?.s
 
   const TITLE = siteConfig('TITLE')
+  const siteDescription = toSafeText(siteInfo?.description)
   switch (router.route) {
     case '/':
       return {
         title: `${siteInfo?.title} | ${siteInfo?.description}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: '',
         type: 'website'
@@ -396,7 +407,7 @@ export const getSEOMeta = (props, router, locale) => {
     case '/archive':
       return {
         title: `${locale.NAV.ARCHIVE} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'archive',
         type: 'website'
@@ -404,7 +415,7 @@ export const getSEOMeta = (props, router, locale) => {
     case '/page/[page]':
       return {
         title: `${page} | Page | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'page/' + page,
         type: 'website'
@@ -412,7 +423,7 @@ export const getSEOMeta = (props, router, locale) => {
     case '/category/[category]':
       return {
         title: `${category} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         slug: 'category/' + category,
         image: `${siteInfo?.pageCover}`,
         type: 'website'
@@ -420,7 +431,7 @@ export const getSEOMeta = (props, router, locale) => {
     case '/category/[category]/page/[page]':
       return {
         title: `${category} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         slug: 'category/' + category,
         image: `${siteInfo?.pageCover}`,
         type: 'website'
@@ -429,7 +440,7 @@ export const getSEOMeta = (props, router, locale) => {
     case '/tag/[tag]/page/[page]':
       return {
         title: `${tag} | ${locale.COMMON.TAGS} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'tag/' + tag,
         type: 'website'
@@ -437,7 +448,7 @@ export const getSEOMeta = (props, router, locale) => {
     case '/search':
       return {
         title: `${keyword || ''}${keyword ? ' | ' : ''}${locale.NAV.SEARCH} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'search',
         type: 'website'
@@ -456,10 +467,23 @@ export const getSEOMeta = (props, router, locale) => {
         title: `${siteInfo?.title} | ${locale.NAV.PAGE_NOT_FOUND}`,
         image: `${siteInfo?.pageCover}`
       }
+    case '/tools': {
+      // /tools 只是结构占位，不读 post，也不依赖 locale 一定存在。
+      const toolsTitle = locale?.NAV?.TOOLS || '工具导航'
+      const siteTitle = siteInfo?.title || TITLE || ''
+      return {
+        title: siteTitle ? `${toolsTitle} | ${siteTitle}` : toolsTitle,
+        description:
+          '工具导航页当前为结构占位，尚未配置任何工具或外部链接，后续会在这里整理可用工具入口。',
+        image: `${siteInfo?.pageCover}`,
+        slug: 'tools',
+        type: 'website'
+      }
+    }
     case '/tag':
       return {
         title: `${locale.COMMON.TAGS} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'tag',
         type: 'website'
@@ -467,7 +491,7 @@ export const getSEOMeta = (props, router, locale) => {
     case '/category':
       return {
         title: `${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'category',
         type: 'website'
@@ -482,7 +506,8 @@ export const getSEOMeta = (props, router, locale) => {
           : `${siteInfo?.title} | loading`,
         // 网页 title 保留站名；结构化数据 headline 用原文章标题。
         headline: post?.title,
-        description: post?.summary,
+        // 加锁文章只允许人工 summary，绝不回退到正文摘录。
+        description: getPostDescription(post, siteDescription),
         type: post?.type,
         slug: post?.slug,
         image: post?.pageCoverThumbnail || `${siteInfo?.pageCover}`,
