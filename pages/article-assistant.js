@@ -85,6 +85,7 @@ const SOURCE_META = {
   user: { label: '用户修改', tone: 'user' },
   body: { label: '正文提取', tone: 'body' },
   rule: { label: '本地规则', tone: 'rule' },
+  ai: { label: 'AI 生成', tone: 'ai' },
   missing: { label: '未填', tone: 'missing' }
 }
 
@@ -244,6 +245,13 @@ function ArticleAssistant() {
   const [aiForm, setAiForm] = useState(EMPTY_AI_FORM)
   const [notionForm, setNotionForm] = useState(EMPTY_NOTION_FORM)
   const integrationData = integrationView(integration.data)
+  // 服务端 env 配置状态（AI 填表 / 发布按钮是否可用）。密钥永不进浏览器。
+  const [serverStatus, setServerStatus] = useState({
+    status: 'idle',
+    data: null
+  })
+  const [aiFillBusy, setAiFillBusy] = useState(false)
+  const [publishBusy, setPublishBusy] = useState(false)
 
   const documentRequest = useRef(0)
   const fieldsRef = useRef(EMPTY_FORM)
@@ -312,6 +320,23 @@ function ArticleAssistant() {
       active = false
     }
   }, [loadConfig, loadArticleList])
+
+  const loadServerStatus = useCallback(async () => {
+    setServerStatus(current => ({ ...current, status: 'loading' }))
+    try {
+      // 该接口在公网需要密码门；未解锁时只让按钮保持不可用，不弹错。
+      const data = await requestJson('/api/article-assistant/server-status')
+      setServerStatus({ status: 'ready', data })
+      return data
+    } catch (error) {
+      setServerStatus({ status: 'unavailable', data: null })
+      return null
+    }
+  }, [])
+
+  useEffect(() => {
+    loadServerStatus()
+  }, [loadServerStatus])
 
   useEffect(() => {
     if (!dirty) return undefined
@@ -531,6 +556,85 @@ function ArticleAssistant() {
       )
     } catch (error) {
       setPrefillNote(`无法生成本地字段草稿：${error.message}`)
+    }
+  }
+
+  // AI 自动填表：服务端持密钥调模型，浏览器只发正文/字段，只回白名单字段。
+  const runAiFill = async () => {
+    if (aiFillBusy) return
+    if (!bodyRef.current.trim()) {
+      setPrefillNote('正文是空的，先粘贴内容再让 AI 填表。')
+      return
+    }
+    setAiFillBusy(true)
+    setPrefillNote('正在让 AI 生成字段草稿…')
+    try {
+      const requestFields = formToFields(fieldsRef.current)
+      requestFields.tags = normalizeTags(fieldsRef.current.tags)
+      const data = await requestJson('/api/article-assistant/ai-fill', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: bodyRef.current, fields: requestFields })
+      })
+      const nextFields = { ...fieldsRef.current }
+      const nextSources = {}
+      let count = 0
+      for (const key of ['title', 'summary', 'category', 'tags']) {
+        const value = data.fields && data.fields[key]
+        if (value === undefined || value === null) continue
+        if (hasValue(key, nextFields[key])) continue // 手填字段不覆盖
+        nextFields[key] = Array.isArray(value) ? value.join(', ') : String(value)
+        nextSources[key] = 'ai'
+        count += 1
+      }
+      if (count > 0) {
+        applyFields(nextFields)
+        setSources(current => ({ ...current, ...nextSources }))
+        setDirty(true)
+        setPrefillNote(`AI 已补充 ${count} 项字段；手填字段未被覆盖，请检查后再保存。`)
+      } else {
+        setPrefillNote('AI 返回了结果，但所有字段都已填写，未覆盖任何内容。')
+      }
+    } catch (error) {
+      setPrefillNote(`AI 填表失败：${error.message}`)
+    } finally {
+      setAiFillBusy(false)
+    }
+  }
+
+  // 显式发布：服务端持 token 写入 Notion；浏览器只发字段与正文。
+  const runPublish = async () => {
+    if (publishBusy) return
+    if (!dir || documentState.status !== 'ready') {
+      setNotice('请先打开一篇已有文章，再发布到 Notion。')
+      return
+    }
+    if (!isValidDate(fields.date)) {
+      setNotice('日期需为有效的 YYYY-MM-DD，未发布。')
+      return
+    }
+    if (!window.confirm('将把当前正文与字段写入 Notion 目标库并创建页面，继续？')) {
+      return
+    }
+    setPublishBusy(true)
+    setNotice('正在发布到 Notion…')
+    try {
+      const requestFields = formToFields(fieldsRef.current)
+      requestFields.tags = normalizeTags(fieldsRef.current.tags)
+      const data = await requestJson('/api/article-assistant/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: requestFields, body: bodyRef.current })
+      })
+      setNotice(
+        data.pageUrl
+          ? `已发布到 Notion：${data.pageUrl}`
+          : '已创建 Notion 页面。'
+      )
+    } catch (error) {
+      setNotice(`发布失败：${error.message}`)
+    } finally {
+      setPublishBusy(false)
     }
   }
 
@@ -1035,29 +1139,48 @@ function ArticleAssistant() {
                 只补空字段、按正文确定性提取，不是 AI；与本地 metadata-draft
                 同规则。
               </span>
-              <button className={css.button} type='button' disabled>
-                AI 智能填表
+              <button
+                className={css.button}
+                type='button'
+                onClick={runAiFill}
+                disabled={aiFillBusy || !serverStatus.data?.ai?.configured}
+                title={
+                  serverStatus.data?.ai?.configured
+                    ? '用服务端 AI 自动补全空字段；手填字段不会被覆盖'
+                    : '服务端尚未配置 AI 环境变量'
+                }
+              >
+                {aiFillBusy ? 'AI 填表中…' : 'AI 智能填表'}
               </button>
               <span className={css.actionNote}>
-                {integrationData.ai.configured
-                  ? 'AI 设置已保存到进程内存，但未做连接测试、未获授权，暂不可用。'
-                  : 'AI 未连接：未配置服务地址、模型与密钥。'}
+                {serverStatus.data?.ai?.configured
+                  ? '密钥保存在服务端环境变量，浏览器不接触；只补空字段，不改你的措辞。'
+                  : '需在 Vercel 配置 ARTICLE_AI_ENDPOINT 与 ARTICLE_AI_KEY 后可用。'}
               </span>
             </div>
 
             <div className={css.actionGroup}>
               <span className={css.publishNote}>
-                {integrationData.notion.configured
-                  ? 'Notion 设置已保存到进程内存，但未测试、未授权，发布仍不可用。'
-                  : 'Notion 未配置、未授权，发布不可用。'}
+                {serverStatus.data?.notion?.configured
+                  ? 'Notion 凭据保存在服务端环境变量；发布会先校验目标库结构，不匹配即拒绝。'
+                  : '需在 Vercel 配置 NOTION_PUBLISH_TOKEN 与 NOTION_DATABASE_ID 后可用。'}
               </span>
               <button
                 className={css.publishButton}
                 type='button'
-                disabled
-                title='目标库、集成凭据与发布授权均未配置'
+                onClick={runPublish}
+                disabled={
+                  publishBusy ||
+                  !serverStatus.data?.notion?.configured ||
+                  documentState.status !== 'ready'
+                }
+                title={
+                  serverStatus.data?.notion?.configured
+                    ? '把当前正文与字段写入 Notion 目标库'
+                    : '服务端尚未配置 Notion 环境变量'
+                }
               >
-                发布到 Notion
+                {publishBusy ? '发布中…' : '发布到 Notion'}
               </button>
               <button
                 className={css.primaryButton}

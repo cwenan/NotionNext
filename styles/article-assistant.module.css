@@ -313,6 +313,11 @@
   color: var(--amber);
   background: var(--amber-pale);
 }
+.ai {
+  border-color: #c9c3e6;
+  color: #534ab7;
+  background: #f1effb;
+}
 .missing {
   border-color: #e2ddd0;
   color: var(--faint);

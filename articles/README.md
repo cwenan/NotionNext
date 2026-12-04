@@ -14,7 +14,43 @@ ARTICLE_ASSISTANT_PASSWORD = 你自己的密码
 
 然后重新部署。之后访问 `https://你的域名/article-assistant` 会弹登录框，**用户名随便填，密码填上面那个值**。密码错了连页面都看不到。
 
-不设置这个变量时不启用密码（本地开发照常用），API 原有的「仅本机回环」限制也仍然生效，两层不冲突。密码只从环境变量读，不在代码或仓库里。
+不设置这个变量时不启用密码（本地开发照常用）。密码只从环境变量读，不在代码或仓库里。
+
+**如果要用页面上的「AI 智能填表 / 发布到 Notion」按钮，必须设置这个密码**——公网调用这两个功能要求密码门已开启，否则接口只接受本机访问。这是为了防止密钥对应的接口在公网上裸奔。
+
+## 页面里的 AI 填表与一键发布（密钥不进仓库）
+
+`/article-assistant` 页面上新增了两个按钮：**AI 智能填表** 和 **发布到 Notion**。它们把密钥完全放在服务端，浏览器和仓库都不接触密钥。
+
+**密钥怎么放：** 在 Vercel 项目 → Settings → Environment Variables 里加这几条（本地开发则放 `.env.local`，该文件已被 git 忽略，不会进仓库）：
+
+```text
+ARTICLE_AI_ENDPOINT  = https://你的AI服务商/v1        # 必须是 https 公网地址
+ARTICLE_AI_KEY       = 你的 AI 密钥
+ARTICLE_AI_MODEL     = gpt-4o-mini                    # 可选，默认 gpt-4o-mini
+ARTICLE_AI_PROTOCOL  = openai-chat                    # 可选，暂时固定 openai-chat
+NOTION_PUBLISH_TOKEN = ntn_你的Notion集成令牌
+NOTION_DATABASE_ID   = 目标数据库id（32位无横线）
+ARTICLE_ASSISTANT_PASSWORD = 你自己的密码              # 必填，见上一节
+```
+
+为什么这样安全：
+
+- 密钥只存在于服务端环境变量，页面代码里只有变量名，没有值。GitHub 的密钥扫描扫的是仓库文件，这些值从没提交过。
+- AI 接口只回传白名单字段（标题/摘要/标签/分类），不回传正文、端点或密钥。
+- 浏览器不发密钥；发布时服务端才用 `NOTION_PUBLISH_TOKEN` 建客户端。
+- AI 端点强制 https，且拒绝本机/私网地址，防止被当成 SSRF 跳板。
+- 复用项目原有的 fail-closed 适配器：schema 不匹配、字段有值却无映射、正文含不支持结构，都在写入前拒绝，不会静默丢内容或建残页。
+
+**怎么用：**
+
+1. 打开 `/article-assistant`，输入密码登录
+2. 粘贴正文 → 点「自动排版」整理分段
+3. 点「AI 智能填表」补标题/摘要/标签/分类（只补空字段，不覆盖你手填的）
+4. 检查微调 → 保存到本地 `article.md`
+5. 点「发布到 Notion」，确认后服务端创建页面
+
+按钮是否可用由 `/api/article-assistant/server-status` 决定，它只回脱敏状态（是否配置），不回密钥。发布前服务端会读取目标库真实 schema 校验列名和选项；如果报错说结构不匹配，通常是 Notion 库的属性名与默认映射（`title`/`slug`/`summary`/`category`/`tags`/`date`/`status`/`type`）不一致，需要对齐列名或改映射。
 
 ## 从公众号/网页复制的内容自动排版
 
