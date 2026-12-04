@@ -4,6 +4,24 @@
 
 链路：本地 Markdown → Notion 页面 → 站点 ISR 重新抓取（默认 60 秒）→ 线上可见
 
+## 从公众号/网页复制的内容自动排版
+
+从网页复制正文常常是一整段黏在一起、换行和样式全丢。用 `articles:format` 先自动整理成干净的 Markdown，微调后再推送：
+
+```bash
+# 1. 把复制的正文粘进一个纯文本文件，比如 draft.txt
+# 2. 自动生成 articles/<slug>/article.md
+yarn articles:format draft.txt --slug my-post --title "文章标题"
+
+# 3. 打开生成的文件，微调 front matter 和分段
+# 4. 推送
+yarn articles:push
+```
+
+它只做保守整理，不改你的措辞：去掉多余空行/行尾空格、在句号问号叹号处断段、把「第一章 / 一、/ 1.」规范成标题、保留列表和引用和代码块。已经分好的段直接保留，不拆散。
+
+选项：`--slug`（必填）、`--title`、`--category`（默认 `技术分享`）、`--tags`（逗号分隔，默认 `开发`）、`--date`、`--out`。生成的文件已存在时不会覆盖，避免误删你改过的内容。
+
 ## 三步
 
 ### 1. 建目录

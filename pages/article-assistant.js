@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { formatArticleText } from '@/lib/article-auto-format'
 import css from '@/styles/article-assistant.module.css'
 import {
   buildArticle,
@@ -451,6 +452,29 @@ function ArticleAssistant() {
       current.status === 'saved'
         ? { status: 'idle', message: '', conflictHash: null }
         : current
+    )
+  }
+
+  // 页面内自动排版：只补结构、不改措辞，结果仍可继续编辑。
+  const runAutoFormat = () => {
+    const { body: formatted, changed, stats } = formatArticleText(bodyRef.current)
+    if (!formatted.trim()) {
+      setNotice('正文是空的，先粘贴内容再排版。')
+      return
+    }
+    if (!changed) {
+      setNotice('正文结构已经很规整，没有需要调整的地方。')
+      return
+    }
+    applyBody(formatted)
+    setDirty(true)
+    setSave(current =>
+      current.status === 'saved'
+        ? { status: 'idle', message: '', conflictHash: null }
+        : current
+    )
+    setNotice(
+      `自动排版完成：${stats.paragraphs} 段 / ${stats.headings} 个标题 / ${stats.lists} 条列表 / ${stats.quotes} 处引用。请检查后微调。`
     )
   }
 
@@ -1125,8 +1149,21 @@ function ArticleAssistant() {
             <label className={css.editorLabel} htmlFor='article-body'>
               正文 · Markdown
             </label>
-            <span className={css.editorMeta}>{bodyCount} 字</span>
+            <div className={css.editorHeadActions}>
+              <span className={css.editorMeta}>{bodyCount} 字</span>
+              <button
+                className={css.button}
+                type='button'
+                onClick={runAutoFormat}
+                title='自动断段、识别标题/列表/引用，不改你的措辞'
+              >
+                自动排版
+              </button>
+            </div>
           </div>
+          <p className={css.editorHint}>
+            从公众号/网页复制一整段贴进来，点「自动排版」即可自动分段并识别标题、列表、引用和代码块；结果可直接改。
+          </p>
           <div className={css.editorWrap}>
             <textarea
               id='article-body'

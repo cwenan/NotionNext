@@ -68,6 +68,7 @@
     "articles:preview": "node scripts/publish-articles/index.js preview",
     "articles:preflight": "node scripts/publish-articles/index.js preflight",
     "articles:push": "node scripts/publish-articles/push.js",
+    "articles:format": "node scripts/publish-articles/format.js",
     "articles:sync": "node scripts/publish-articles/index.js sync",
     "articles:recovery": "node scripts/publish-articles/index.js recovery",
     "articles:publish": "node scripts/publish-articles/index.js publish",
