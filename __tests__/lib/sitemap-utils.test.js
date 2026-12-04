@@ -281,7 +281,7 @@ describe('sitemap-utils', () => {
   })
 
   describe('buildLocaleSitemapFields', () => {
-    it('contains only the four static discovery pages plus published posts', () => {
+    it('contains the static discovery pages (including /tools) plus published posts', () => {
       const fields = buildLocaleSitemapFields({
         baseUrl: 'https://example.com/blog/',
         locale: 'zh',
@@ -309,14 +309,15 @@ describe('sitemap-utils', () => {
         'https://example.com/blog/zh/archive',
         'https://example.com/blog/zh/category',
         'https://example.com/blog/zh/tag',
+        'https://example.com/blog/zh/tools',
         'https://example.com/blog/zh/post/hello',
         'https://example.com/blog/zh/about'
       ])
       expect(fields.some(field => field.loc.includes('search'))).toBe(false)
       expect(fields.some(field => field.loc.includes('rss'))).toBe(false)
       expect(fields[0]).not.toHaveProperty('lastmod')
-      expect(fields[4].lastmod).toBe('2026-03-10')
-      expect(fields[5].lastmod).toBe('2026-03-01')
+      expect(fields[5].lastmod).toBe('2026-03-10')
+      expect(fields[6].lastmod).toBe('2026-03-01')
     })
   })
 

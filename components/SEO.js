@@ -12,14 +12,12 @@ const DEFAULT_ROBOTS_CONTENT =
 const NOINDEX_ROBOTS_CONTENT = 'noindex, follow'
 
 // 搜索页及其分页、404 不参与索引，但保留 follow 让爬虫读到 noindex。
-// /tools 目前只是结构占位（无工具内容），同样 noindex,follow 且不进 sitemap；
-// 等实际工具内容上线后再单独评估是否可索引。
+// /tools 已是真实工具目录，允许索引。
 const NOINDEX_ROUTES = new Set([
   '/search',
   '/search/[keyword]',
   '/search/[keyword]/page/[page]',
-  '/404',
-  '/tools'
+  '/404'
 ])
 
 /**
@@ -484,13 +482,13 @@ export const getSEOMeta = (props, router, locale) => {
         image: `${siteInfo?.pageCover}`
       }
     case '/tools': {
-      // /tools 只是结构占位，不读 post，也不依赖 locale 一定存在。
+      // /tools 是真实工具目录，不读 post，也不依赖 locale 一定存在。
       const toolsTitle = locale?.NAV?.TOOLS || '工具导航'
       const siteTitle = siteInfo?.title || TITLE || ''
       return {
         title: siteTitle ? `${toolsTitle} | ${siteTitle}` : toolsTitle,
         description:
-          '工具导航页当前为结构占位，尚未配置任何工具或外部链接，后续会在这里整理可用工具入口。',
+          '网站流量分析、SEO 关键词、国内新媒体数据与行业研究工具导航，收录 SimilarWeb、5118、Ahrefs、新榜等常用站点，按用途分类直达官网。',
         image: `${siteInfo?.pageCover}`,
         slug: 'tools',
         type: 'website'

@@ -18,7 +18,7 @@ jest.mock('@/lib/config', () => ({
 jest.mock('@/lib/utils', () => ({ isHttpLink: value => /^https?:/.test(value), loadExternalResource: jest.fn() }))
 
 describe('SEO Head output', () => {
-  it('renders /tools canonical, OG URL, title, robots and consistent description', () => {
+  it('renders /tools as an indexable directory with canonical, OG URL and real description', () => {
     const { container } = render(
       <SEO
         siteInfo={{
@@ -30,9 +30,11 @@ describe('SEO Head output', () => {
     )
     const html = container.innerHTML
     expect(html).toContain('工具导航 | Example Blog')
-    expect(html).toContain('noindex, follow')
+    expect(html).not.toContain('noindex, follow')
+    expect(html).toContain('follow, index')
     expect(html).toContain('https://example.com/tools')
-    expect(html).toContain('工具导航页当前为结构占位')
+    expect(html).toContain('网站流量分析、SEO 关键词')
+    expect(html).not.toContain('结构占位')
     expect(html).toContain('twitter:description')
   })
 })

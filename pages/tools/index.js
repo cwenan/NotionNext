@@ -13,11 +13,12 @@ const resolveThemeName = themeValue => {
 }
 
 /**
- * Generic `/tools` placeholder for themes that do not ship a LayoutTools.
+ * Generic `/tools` fallback for themes that do not ship a LayoutTools.
  *
  * The theme stylesheets differ, so the fallback keeps its own minimal inline
  * presentation instead of borrowing theme-specific classes. It is semantic
- * (heading, section, link) and always leaves a way back to the blog.
+ * (heading, section, link) and always leaves a way back to the blog. The full
+ * grouped directory lives in the linear-docs theme.
  */
 const ToolsFallback = ({ locale }) => {
   const title = locale?.NAV?.TOOLS || '工具导航'
@@ -36,17 +37,9 @@ const ToolsFallback = ({ locale }) => {
       <h1 style={{ fontSize: '2rem', fontWeight: 700, margin: '0 0 1.25rem' }}>
         {title}
       </h1>
-      <section aria-labelledby='tools-fallback-empty-title'>
-        <h2
-          id='tools-fallback-empty-title'
-          style={{ fontSize: '1.25rem', fontWeight: 600, margin: '0 0 0.5rem' }}
-        >
-          工具入口待配置
-        </h2>
-        <p style={{ margin: '0 0 1.5rem' }}>
-          当前尚未配置任何工具或外部链接，这一页只做结构占位。
-        </p>
-      </section>
+      <p style={{ margin: '0 0 1.5rem' }}>
+        完整的工具目录在 linear-docs 主题中提供，切换到该主题即可查看。
+      </p>
       <Link href='/' style={{ color: '#2563eb', textDecoration: 'underline' }}>
         返回博客首页
       </Link>

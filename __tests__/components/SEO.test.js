@@ -171,8 +171,7 @@ describe('SEO structured data', () => {
       '/search',
       '/search/[keyword]',
       '/search/[keyword]/page/[page]',
-      '/404',
-      '/tools'
+      '/404'
     ]
     noindexRoutes.forEach(route => {
       expect(getRobotsContent(route)).toBe('noindex, follow')
@@ -181,6 +180,7 @@ describe('SEO structured data', () => {
     const indexableRoutes = [
       '/',
       '/archive',
+      '/tools',
       '/[prefix]/[slug]',
       '/tag/[tag]',
       '/tag/[tag]/page/[page]',

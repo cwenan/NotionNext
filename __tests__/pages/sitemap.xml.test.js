@@ -81,6 +81,7 @@ describe('/sitemap.xml', () => {
       'https://example.com/archive',
       'https://example.com/category',
       'https://example.com/tag',
+      'https://example.com/tools',
       'https://example.com/post/hello',
       'https://example.com/about',
       'https://example.com/query?x=1&amp;y=2',
@@ -88,6 +89,7 @@ describe('/sitemap.xml', () => {
       'https://example.com/en/archive',
       'https://example.com/en/category',
       'https://example.com/en/tag',
+      'https://example.com/en/tools',
       'https://example.com/en/post/hello',
       'https://example.com/en/about',
       'https://example.com/en/query?x=1&amp;y=2'
@@ -171,11 +173,12 @@ describe('/sitemap.xml', () => {
       'https://example.com/archive',
       'https://example.com/category',
       'https://example.com/tag',
+      'https://example.com/tools',
       'HTTPS://EXAMPLE.COM:443/post/shared',
       'https://example.com/only-a',
       'HTTPS://EXAMPLE.COM:443/only-b'
     ])
-    expect(fields[4]).toMatchObject({
+    expect(fields[5]).toMatchObject({
       loc: 'HTTPS://EXAMPLE.COM:443/post/shared',
       lastmod: '2026-02-01'
     })

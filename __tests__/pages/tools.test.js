@@ -41,10 +41,7 @@ describe('/tools page theme handling', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: '工具导航' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/工具入口待配置/)).toBeInTheDocument()
-    expect(
-      screen.getByText(/当前尚未配置任何工具或外部链接/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/完整的工具目录在 linear-docs 主题中提供/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '返回博客首页' })).toHaveAttribute(
       'href',
       '/'
@@ -69,7 +66,7 @@ describe('/tools page theme handling', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Tools' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/工具入口待配置/)).toBeInTheDocument()
+    expect(screen.getByText(/完整的工具目录在 linear-docs 主题中提供/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '返回博客首页' })).toHaveAttribute(
       'href',
       '/'
