@@ -1106,20 +1106,126 @@ const Style = () => {
         font-size: 15px;
       }
 
-      /* tools page: grouped external directory */
+      /* tools page: a real directory, not an article-shaped list */
+      #theme-linear-docs .ld-tools-page {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 112px 32px 64px;
+      }
+      #theme-linear-docs .ld-tools-shell {
+        min-width: 0;
+      }
+      #theme-linear-docs .ld-tools-hero .ld-eyebrow {
+        color: var(--ld-muted);
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 510;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      #theme-linear-docs .ld-tools-hero h1 {
+        margin: 6px 0 0;
+        color: var(--ld-ink);
+        font-size: 34px;
+        line-height: 42px;
+        font-weight: 590;
+        letter-spacing: -0.028em;
+      }
+      #theme-linear-docs .ld-tools-hero > p {
+        margin: 10px 0 0;
+        color: var(--ld-body);
+        font-size: 15px;
+        line-height: 24px;
+      }
+      #theme-linear-docs .ld-tools-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 44px;
+        max-width: 420px;
+        margin-top: 24px;
+        padding: 0 14px;
+        border: 1px solid var(--ld-line);
+        border-radius: var(--ld-radius-row);
+        background: var(--ld-bg);
+        transition:
+          border-color 150ms ease,
+          box-shadow 150ms ease;
+      }
+      #theme-linear-docs .ld-tools-search:focus-within {
+        border-color: #b9b7bd;
+        box-shadow: 0 0 0 3px rgba(40, 42, 48, 0.05);
+      }
+      #theme-linear-docs .ld-tools-search-icon {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+        color: var(--ld-muted);
+      }
+      #theme-linear-docs .ld-tools-search input {
+        min-width: 0;
+        flex: 1 1 auto;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ld-ink);
+        font: inherit;
+        font-size: 14px;
+        line-height: 22px;
+      }
+      #theme-linear-docs .ld-tools-search input::placeholder {
+        color: var(--ld-muted);
+      }
+      #theme-linear-docs .ld-tools-search input::-webkit-search-cancel-button {
+        display: none;
+      }
+      #theme-linear-docs .ld-tools-search-clear {
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--ld-surface);
+        color: var(--ld-muted);
+        font-size: 15px;
+        line-height: 18px;
+        cursor: pointer;
+      }
+      #theme-linear-docs .ld-tools-stats {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+        color: var(--ld-muted);
+        font-size: 13px;
+        line-height: 20px;
+      }
+      #theme-linear-docs .ld-tools-stats strong {
+        color: var(--ld-ink);
+        font-weight: 590;
+      }
+      #theme-linear-docs .ld-tools-stats-dot {
+        color: #c8c6cc;
+      }
       #theme-linear-docs .ld-tools-toc {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin-top: 28px;
+        margin-top: 32px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--ld-line);
       }
       #theme-linear-docs .ld-tools-toc a {
         display: inline-flex;
         align-items: center;
-        height: 32px;
+        gap: 8px;
+        height: 34px;
         padding: 0 12px;
         border: 1px solid var(--ld-line);
         border-radius: var(--ld-radius-control);
+        background: var(--ld-bg);
         color: var(--ld-body);
         font-size: 13px;
         line-height: 20px;
@@ -1134,72 +1240,157 @@ const Style = () => {
         border-color: #d6d5d8;
         color: var(--ld-ink);
       }
+      #theme-linear-docs .ld-tools-toc-count {
+        min-width: 18px;
+        padding: 0 5px;
+        border-radius: var(--ld-radius-control);
+        background: var(--ld-surface);
+        color: var(--ld-muted);
+        font-size: 11px;
+        line-height: 16px;
+        text-align: center;
+      }
       #theme-linear-docs .ld-tools-group {
-        margin-top: 44px;
+        margin-top: 40px;
         /* keep anchor jumps clear of the fixed topbar */
         scroll-margin-top: 96px;
+      }
+      #theme-linear-docs .ld-tools-section-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
       }
       #theme-linear-docs .ld-tools-group h2 {
         margin: 0;
         color: var(--ld-ink);
-        font-size: 17px;
-        line-height: 27px;
+        font-size: 19px;
+        line-height: 28px;
         font-weight: 590;
-        letter-spacing: -0.012em;
+        letter-spacing: -0.018em;
       }
       #theme-linear-docs .ld-tools-group-desc {
-        margin: 6px 0 0;
+        margin: 4px 0 0;
+        color: var(--ld-muted);
+        font-size: 13px;
+        line-height: 21px;
+      }
+      #theme-linear-docs .ld-tools-count {
+        flex: 0 0 auto;
+        margin-top: 3px;
+        color: var(--ld-muted);
+        font-size: 12px;
+        line-height: 20px;
+      }
+      #theme-linear-docs .ld-tools-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #theme-linear-docs .ld-tools-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 128px;
+        padding: 16px;
+        border: 1px solid var(--ld-line);
+        border-radius: var(--ld-radius-card);
+        background: var(--ld-bg);
+        text-decoration: none;
+        transition:
+          border-color 150ms ease,
+          background-color 150ms ease,
+          transform 150ms ease;
+      }
+      #theme-linear-docs .ld-tools-card:hover {
+        border-color: #cfcdd3;
+        background: var(--ld-surface);
+        transform: translateY(-2px);
+      }
+      #theme-linear-docs .ld-tools-card-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      #theme-linear-docs .ld-tools-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--ld-line);
+        border-radius: 8px;
+        background: var(--ld-surface);
+        color: var(--ld-ink);
+        font-size: 11px;
+        line-height: 1;
+        font-weight: 590;
+        letter-spacing: -0.02em;
+      }
+      #theme-linear-docs .ld-tools-card-id {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      #theme-linear-docs .ld-tools-card-name {
+        color: var(--ld-ink);
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 560;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #theme-linear-docs .ld-tools-card-domain {
+        color: var(--ld-muted);
+        font-size: 11px;
+        line-height: 16px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #theme-linear-docs .ld-tools-card-arrow {
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+        margin-left: auto;
+        color: #a9a7ae;
+        transition: color 150ms ease;
+      }
+      #theme-linear-docs .ld-tools-card:hover .ld-tools-card-arrow {
+        color: var(--ld-ink);
+      }
+      #theme-linear-docs .ld-tools-card-desc {
+        display: -webkit-box;
+        margin-top: 12px;
+        color: var(--ld-body);
+        font-size: 13px;
+        line-height: 20px;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      #theme-linear-docs .ld-tools-empty {
+        margin-top: 40px;
+        padding: 48px 20px;
+        border: 1px dashed var(--ld-line);
+        border-radius: var(--ld-radius-card);
         color: var(--ld-muted);
         font-size: 14px;
         line-height: 22px;
-      }
-      #theme-linear-docs .ld-tools-list {
-        margin: 16px 0 0;
-        padding: 0;
-        list-style: none;
-        border-top: 1px solid var(--ld-line);
-      }
-      #theme-linear-docs .ld-tools-list li {
-        border-bottom: 1px solid var(--ld-line);
-      }
-      #theme-linear-docs .ld-tools-item {
-        display: block;
-        padding: 14px 2px;
-        text-decoration: none;
-        transition: background-color 150ms ease;
-      }
-      #theme-linear-docs .ld-tools-item:hover {
-        background: var(--ld-surface);
-      }
-      #theme-linear-docs .ld-tools-item-head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 10px;
-      }
-      #theme-linear-docs .ld-tools-item-name {
-        color: var(--ld-ink);
-        font-size: 15px;
-        line-height: 24px;
-        font-weight: 560;
-      }
-      #theme-linear-docs .ld-tools-item-domain {
-        color: var(--ld-muted);
-        font-size: 12px;
-        line-height: 18px;
-      }
-      #theme-linear-docs .ld-tools-item-desc {
-        display: block;
-        margin-top: 4px;
-        color: var(--ld-body);
-        font-size: 14px;
-        line-height: 23px;
+        text-align: center;
       }
       #theme-linear-docs .ld-tools-back {
         display: inline-flex;
         align-items: center;
         height: 36px;
-        margin-top: 20px;
+        margin-top: 36px;
         padding: 0 14px;
         border: 1px solid var(--ld-line);
         border-radius: var(--ld-radius-row);
@@ -1215,6 +1406,20 @@ const Style = () => {
       #theme-linear-docs .ld-tools-back:hover {
         background: var(--ld-surface);
         border-color: #d6d5d8;
+      }
+      @media (max-width: 859px) {
+        #theme-linear-docs .ld-tools-page {
+          padding: 88px 20px 40px;
+        }
+      }
+      @media (max-width: 559px) {
+        #theme-linear-docs .ld-tools-hero h1 {
+          font-size: 28px;
+          line-height: 34px;
+        }
+        #theme-linear-docs .ld-tools-list {
+          grid-template-columns: 1fr;
+        }
       }
 
       /* archive: compact year → month → date/title index (distinct from the

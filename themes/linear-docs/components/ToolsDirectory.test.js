@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import ToolsDirectory from './ToolsDirectory'
 import { TOOL_GROUPS } from './toolsData'
 
@@ -77,5 +77,42 @@ describe('linear-docs tools directory', () => {
   it('has no duplicate tool URLs', () => {
     const urls = allTools.map(tool => tool.url)
     expect(new Set(urls).size).toBe(urls.length)
+  })
+
+  it('filters cards by name, domain or description', () => {
+    render(<ToolsDirectory />)
+
+    const search = screen.getByRole('searchbox', { name: '搜索工具' })
+    fireEvent.change(search, { target: { value: 'similarweb' } })
+
+    expect(
+      screen.getByRole('link', { name: /SimilarWeb/ })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: /Semrush/ })
+    ).not.toBeInTheDocument()
+    expect(screen.getByText('1 个工具')).toBeInTheDocument()
+  })
+
+  it('shows an empty state when nothing matches', () => {
+    render(<ToolsDirectory />)
+
+    fireEvent.change(screen.getByRole('searchbox', { name: '搜索工具' }), {
+      target: { value: 'no-such-tool-xyz' }
+    })
+
+    expect(screen.getByText(/没有匹配的工具/)).toBeInTheDocument()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+  })
+
+  it('clears the query with the clear button', () => {
+    render(<ToolsDirectory />)
+
+    const search = screen.getByRole('searchbox', { name: '搜索工具' })
+    fireEvent.change(search, { target: { value: 'semrush' } })
+    fireEvent.click(screen.getByRole('button', { name: '清空搜索' }))
+
+    expect(search).toHaveValue('')
+    expect(screen.getAllByRole('list')).toHaveLength(TOOL_GROUPS.length)
   })
 })
