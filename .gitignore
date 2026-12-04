@@ -43,6 +43,9 @@ yarn-error.log*
 # dev
 /data.json
 /pnpm-lock.yaml
+/.state/
+/.runtime-logs/
+/.workbuddy-ai/
 .codex-temp/
 .codex-remote-attachments/
 .codex-*.md

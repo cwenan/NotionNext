@@ -63,7 +63,15 @@
     "translate:all": "node scripts/translate/index.js --batch",
     "translate:check": "node scripts/translate/index.js --check-drift",
     "translate:backfill": "node scripts/translate/index.js --backfill",
-    "translate:diagnose": "node scripts/translate/index.js --diagnose"
+    "translate:diagnose": "node scripts/translate/index.js --diagnose",
+    "articles:check": "node scripts/publish-articles/index.js check",
+    "articles:preview": "node scripts/publish-articles/index.js preview",
+    "articles:preflight": "node scripts/publish-articles/index.js preflight",
+    "articles:push": "node scripts/publish-articles/push.js",
+    "articles:sync": "node scripts/publish-articles/index.js sync",
+    "articles:recovery": "node scripts/publish-articles/index.js recovery",
+    "articles:publish": "node scripts/publish-articles/index.js publish",
+    "test:articles": "jest scripts/publish-articles --runInBand"
   },
   "dependencies": {
     "@clerk/localizations": "^3.37.8",
