@@ -24,6 +24,25 @@ const { spawnSync } = require('child_process')
 const { loadArticle } = require('./lib/article')
 
 const CLI = path.join(__dirname, 'index.js')
+const ENV_FILE = path.join(__dirname, '..', '..', '.env.local')
+
+/**
+ * 裸 `node` 不会自动加载 `.env.local`（那是 Next.js 的行为），而 `index.js`
+ * 的 live 模式只从 `process.env` 读 `NOTION_PUBLISH_TOKEN`。所以这里补读一次。
+ *
+ * 只在 token 缺失时才读，不覆盖已有的环境变量；读不到就静默跳过，
+ * 让 live-client 报出「缺少 NOTION_PUBLISH_TOKEN」，避免在这里吞掉真实错误来源。
+ * 任何情况下都不打印变量值。
+ */
+function loadLocalEnv() {
+  if (process.env.NOTION_PUBLISH_TOKEN) return
+  if (typeof process.loadEnvFile !== 'function') return
+  try {
+    if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
+  } catch {
+    // 忽略：由下游给出明确报错
+  }
+}
 
 function parseArgs(argv) {
   const flags = { root: './articles', database: '', dryRun: false, publish: true }
@@ -39,14 +58,19 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  console.log(`用法: node scripts/publish-articles/push.js --database <db-id> [选项]
+  console.log(`用法: node scripts/publish-articles/push.js [--database <db-id>] [选项]
 
   --root <dir>     文章根目录，默认 ./articles（其下每个一级子目录是一篇文章）
-  --database <id>  目标 Notion database id（必填）
+  --database <id>  目标 Notion database id；省略时读环境变量 NOTION_DATABASE_ID
   --dry-run        只跑计划，不写任何东西
   --no-publish     只同步正文，不改 status（保持草稿）
 
-需要环境变量 NOTION_PUBLISH_TOKEN（Notion integration secret）。`)
+环境变量（可直接写在 .env.local，本脚本会自动加载）：
+  NOTION_PUBLISH_TOKEN  必填，Notion integration secret
+  NOTION_DATABASE_ID    可选，--database 的默认值
+
+日常用法就是：yarn articles:push
+`)
 }
 
 function runCli(args) {
@@ -83,13 +107,15 @@ function readArticleId(dir) {
 }
 
 function main() {
+  loadLocalEnv()
   const flags = parseArgs(process.argv.slice(2))
   if (flags.help) {
     usage()
     return 0
   }
-  if (!flags.database) {
-    console.error('缺少 --database <db-id>')
+  const database = flags.database || process.env.NOTION_DATABASE_ID || ''
+  if (!database) {
+    console.error('缺少目标数据库：请传 --database <db-id>，或在 .env.local 里设置 NOTION_DATABASE_ID')
     usage()
     return 1
   }
@@ -118,7 +144,7 @@ function main() {
       continue
     }
 
-    const syncArgs = ['sync', dir, '--live', '--database', flags.database]
+    const syncArgs = ['sync', dir, '--live', '--database', database]
     if (!flags.dryRun) syncArgs.push('--write', '--confirm-write', id)
     const synced = runCli(syncArgs)
     if (!synced) {
@@ -131,7 +157,7 @@ function main() {
       continue
     }
 
-    const publishArgs = ['publish', dir, '--live', '--database', flags.database]
+    const publishArgs = ['publish', dir, '--live', '--database', database]
     if (!flags.dryRun) publishArgs.push('--write', '--confirm-publish', id)
     const published = runCli(publishArgs)
     summary.push({ name, sync: true, publish: published })

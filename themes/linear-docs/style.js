@@ -1106,15 +1106,40 @@ const Style = () => {
         font-size: 15px;
       }
 
-      /* tools page: a single explicit placeholder card, no invented entries */
-      #theme-linear-docs .ld-tools-placeholder {
-        margin-top: 32px;
-        padding: 22px 24px;
-        border: 1px solid var(--ld-line);
-        border-radius: var(--ld-radius-card);
-        background: var(--ld-surface);
+      /* tools page: grouped external directory */
+      #theme-linear-docs .ld-tools-toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 28px;
       }
-      #theme-linear-docs .ld-tools-placeholder h2 {
+      #theme-linear-docs .ld-tools-toc a {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--ld-line);
+        border-radius: var(--ld-radius-control);
+        color: var(--ld-body);
+        font-size: 13px;
+        line-height: 20px;
+        text-decoration: none;
+        transition:
+          background-color 150ms ease,
+          border-color 150ms ease,
+          color 150ms ease;
+      }
+      #theme-linear-docs .ld-tools-toc a:hover {
+        background: var(--ld-surface);
+        border-color: #d6d5d8;
+        color: var(--ld-ink);
+      }
+      #theme-linear-docs .ld-tools-group {
+        margin-top: 44px;
+        /* keep anchor jumps clear of the fixed topbar */
+        scroll-margin-top: 96px;
+      }
+      #theme-linear-docs .ld-tools-group h2 {
         margin: 0;
         color: var(--ld-ink);
         font-size: 17px;
@@ -1122,11 +1147,53 @@ const Style = () => {
         font-weight: 590;
         letter-spacing: -0.012em;
       }
-      #theme-linear-docs .ld-tools-placeholder p {
-        margin: 8px 0 0;
-        color: var(--ld-body);
+      #theme-linear-docs .ld-tools-group-desc {
+        margin: 6px 0 0;
+        color: var(--ld-muted);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      #theme-linear-docs .ld-tools-list {
+        margin: 16px 0 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--ld-line);
+      }
+      #theme-linear-docs .ld-tools-list li {
+        border-bottom: 1px solid var(--ld-line);
+      }
+      #theme-linear-docs .ld-tools-item {
+        display: block;
+        padding: 14px 2px;
+        text-decoration: none;
+        transition: background-color 150ms ease;
+      }
+      #theme-linear-docs .ld-tools-item:hover {
+        background: var(--ld-surface);
+      }
+      #theme-linear-docs .ld-tools-item-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 10px;
+      }
+      #theme-linear-docs .ld-tools-item-name {
+        color: var(--ld-ink);
         font-size: 15px;
         line-height: 24px;
+        font-weight: 560;
+      }
+      #theme-linear-docs .ld-tools-item-domain {
+        color: var(--ld-muted);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      #theme-linear-docs .ld-tools-item-desc {
+        display: block;
+        margin-top: 4px;
+        color: var(--ld-body);
+        font-size: 14px;
+        line-height: 23px;
       }
       #theme-linear-docs .ld-tools-back {
         display: inline-flex;
