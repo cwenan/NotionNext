@@ -4,6 +4,18 @@
 
 链路：本地 Markdown → Notion 页面 → 站点 ISR 重新抓取（默认 60 秒）→ 线上可见
 
+## 给文章发布助手加密码（可选）
+
+`/article-assistant` 页面和它的 API 可以整页加一道密码。做法：在 Vercel 项目 → Settings → Environment Variables 里新增
+
+```text
+ARTICLE_ASSISTANT_PASSWORD = 你自己的密码
+```
+
+然后重新部署。之后访问 `https://你的域名/article-assistant` 会弹登录框，**用户名随便填，密码填上面那个值**。密码错了连页面都看不到。
+
+不设置这个变量时不启用密码（本地开发照常用），API 原有的「仅本机回环」限制也仍然生效，两层不冲突。密码只从环境变量读，不在代码或仓库里。
+
 ## 从公众号/网页复制的内容自动排版
 
 从网页复制正文常常是一整段黏在一起、换行和样式全丢。用 `articles:format` 先自动整理成干净的 Markdown，微调后再推送：
