@@ -22,6 +22,23 @@ jest.mock('@/components/SmartLink', () => {
 const allTools = TOOL_GROUPS.flatMap(group => group.items)
 
 describe('linear-docs tools directory', () => {
+  it('keeps the four general groups and adds six platform groups', () => {
+    const keys = TOOL_GROUPS.map(group => group.key)
+    expect(keys).toEqual([
+      'traffic',
+      'seo',
+      'china',
+      'market',
+      'telegram',
+      'youtube',
+      'x',
+      'reddit',
+      'xiaohongshu',
+      'douyin'
+    ])
+    expect(allTools.length).toBeGreaterThanOrEqual(50)
+  })
+
   it('renders the page title and one section per group', () => {
     render(<ToolsDirectory locale={{ NAV: { TOOLS: '工具导航' } }} />)
 

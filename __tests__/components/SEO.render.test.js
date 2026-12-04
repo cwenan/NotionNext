@@ -33,7 +33,7 @@ describe('SEO Head output', () => {
     expect(html).not.toContain('noindex, follow')
     expect(html).toContain('follow, index')
     expect(html).toContain('https://example.com/tools')
-    expect(html).toContain('网站流量分析、SEO 关键词')
+    expect(html).toContain('营销工具导航')
     expect(html).not.toContain('结构占位')
     expect(html).toContain('twitter:description')
   })

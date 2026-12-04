@@ -488,7 +488,7 @@ export const getSEOMeta = (props, router, locale) => {
       return {
         title: siteTitle ? `${toolsTitle} | ${siteTitle}` : toolsTitle,
         description:
-          '网站流量分析、SEO 关键词、国内新媒体数据与行业研究工具导航，收录 SimilarWeb、5118、Ahrefs、新榜等常用站点，按用途分类直达官网。',
+          '营销工具导航：流量分析、SEO 关键词、Telegram、YouTube、X、Reddit、小红书、抖音等平台专属工具，收录 SimilarWeb、5118、Ahrefs、千瓜、新抖等 50+ 站点，按用途与平台分类直达官网。',
         image: `${siteInfo?.pageCover}`,
         slug: 'tools',
         type: 'website'
